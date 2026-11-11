@@ -2,7 +2,9 @@ import { ApiError } from "../../api/client";
 
 /**
  * The backend's field errors as (dotted path, message) pairs, e.g.
- * `{"representante": {"rut": ["…"]}}` → `["representante.rut", "…"]`.
+ * `{"representante": {"rut": ["…"]}}` → `["representante.rut", "…"]`. A
+ * list of objects keeps each item's position:
+ * `{"accionistas": [{}, {"rut": ["…"]}]}` → `["accionistas.1.rut", "…"]`.
  */
 export function erroresDeCampo(error: unknown): [string, string][] {
   if (!(error instanceof ApiError) || error.status !== 400) return [];
@@ -10,6 +12,7 @@ export function erroresDeCampo(error: unknown): [string, string][] {
   const recorrer = (valor: unknown, ruta: string) => {
     if (Array.isArray(valor)) {
       if (valor.length > 0 && typeof valor[0] === "string") pares.push([ruta, valor[0]]);
+      else valor.forEach((hijo, indice) => recorrer(hijo, ruta ? `${ruta}.${indice}` : String(indice)));
     } else if (valor && typeof valor === "object") {
       for (const [clave, hijo] of Object.entries(valor)) {
         recorrer(hijo, ruta ? `${ruta}.${clave}` : clave);
