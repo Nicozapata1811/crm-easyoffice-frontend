@@ -7,6 +7,7 @@
 import type { ComponentType } from "react";
 
 import type { FormularioTramite, TramiteBackoffice } from "../../../types/tramites";
+import { FormularioAccionistas } from "./accionistas/FormularioAccionistas";
 import { FormularioVehiculo } from "./vehiculo/FormularioVehiculo";
 
 export interface FormularioPropioProps {
@@ -20,4 +21,5 @@ export interface FormularioPropioProps {
 
 export const FORMULARIOS: Record<string, ComponentType<FormularioPropioProps>> = {
   "PLT-03": FormularioVehiculo,
+  "PLT-05": FormularioAccionistas,
 };

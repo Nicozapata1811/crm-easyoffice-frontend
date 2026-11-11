@@ -155,8 +155,32 @@ export interface SolicitudVehiculo {
   medio_pago_otro: string;
 }
 
+/** A party introduced with their civil data (a shareholder, a lessor). */
+export interface PersonaCivilSolicitud extends PersonaSolicitud {
+  nacionalidad: string;
+  estado_civil: string;
+  profesion: string;
+  region: string;
+}
+
+/** An article of a shareholders' agreement: its kind and that kind's fields. */
+export type ArticuloAcuerdo =
+  | { tipo: "representante"; saliente: string; entrante_nombre: string; entrante_rut: string }
+  | { tipo: "razon_social"; nueva: string }
+  | { tipo: "nombre_fantasia"; actual: string; nuevo: string };
+
+/** The shareholders' agreement (PLT-05) as its form posts it and a saved case returns it. */
+export interface SolicitudAcuerdo {
+  ciudad: string;
+  fecha: string;
+  accionistas: (PersonaCivilSolicitud & { acciones: number; capital: number })[];
+  /** In the order they print, numbered from 1. */
+  articulos: ArticuloAcuerdo[];
+  mandatario: { nombre: string; rut: string };
+}
+
 /** The request of a type with its own form, one shape per template. */
-export type SolicitudPropia = SolicitudVehiculo;
+export type SolicitudPropia = SolicitudVehiculo | SolicitudAcuerdo;
 
 /** A property a request can name: a branch office or a warehouse. */
 export interface InmuebleFormulario {

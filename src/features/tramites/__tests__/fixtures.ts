@@ -7,6 +7,7 @@ import type {
   FormularioPortal,
   FormularioTramite,
   PlanDomicilio,
+  SolicitudAcuerdo,
   SolicitudVehiculo,
   Tramite,
   TramiteBackoffice,
@@ -509,4 +510,85 @@ export const TRAMITE_VEHICULO: TramiteBackoffice = {
       },
     ],
   },
+};
+
+/** The backoffice form of the shareholders' agreement (PLT-05). */
+export const FORMULARIO_ACUERDO: FormularioTramite = {
+  ...FORMULARIO_VEHICULO,
+  datos: {
+    empresa: { rut: "76543210-3", razon_social: "Comercial Ficticia del Sur SpA", nombre_fantasia: "Ficticia Sur" },
+  } as never,
+  formulario: "PLT-05",
+  precio: {
+    servicio: "Acuerdo de accionistas",
+    precio_confirmado: false,
+    neto: "50000",
+    iva: "9500",
+    total: "59500",
+  },
+};
+
+export const SOLICITUD_ACUERDO: SolicitudAcuerdo = {
+  ciudad: "Santiago",
+  fecha: "2026-10-16",
+  accionistas: [
+    {
+      rut: "32555666-8",
+      nombres: "Valentina Paz",
+      apellido_paterno: "Supuesta",
+      apellido_materno: "Imaginada",
+      nacionalidad: "chilena",
+      estado_civil: "soltero",
+      profesion: "ingeniera comercial",
+      domicilio: "Calle de Mentira 321",
+      comuna: "Ñuñoa",
+      region: "Región Metropolitana de Santiago",
+      email: "accionista1@persona-ficticia.example",
+      acciones: 600,
+      capital: 600000,
+    },
+    {
+      rut: "32777888-9",
+      nombres: "Tomás Andrés",
+      apellido_paterno: "Inexistente",
+      apellido_materno: "",
+      nacionalidad: "chilena",
+      estado_civil: "casado",
+      profesion: "contador auditor",
+      domicilio: "Pasaje Irreal 9",
+      comuna: "Maipú",
+      region: "Región Metropolitana de Santiago",
+      email: "",
+      acciones: 400,
+      capital: 400000,
+    },
+  ],
+  articulos: [
+    { tipo: "razon_social", nueva: "Nueva Ficticia del Norte SpA" },
+    {
+      tipo: "representante",
+      saliente: "Pedro Saliente Inventado",
+      entrante_nombre: "Marta Entrante Supuesta",
+      entrante_rut: "33111222-4",
+    },
+  ],
+  mandatario: { nombre: "Luis Mandatario Ficticio", rut: "32999000-1" },
+};
+
+/** A shareholders' agreement an executive started, with its draft to review. */
+export const TRAMITE_ACUERDO: TramiteBackoffice = {
+  ...TRAMITE_VEHICULO,
+  id: 13,
+  folio: "TRA-000013",
+  tipo: "Acuerdo de accionistas",
+  tipo_codigo: "acuerdo-accionistas",
+  motivo: { codigo: "revision_borrador", nombre: "Revisión del borrador", texto_cliente: "" },
+  accion_cliente: null,
+  resumen: [
+    { etiqueta: "Accionista 1", valor: "Valentina Paz Supuesta Imaginada (32555666-8), 600 acciones, $600.000" },
+    { etiqueta: "Artículo 1", valor: "Cambio de razón social" },
+    { etiqueta: "Mandatario", valor: "Luis Mandatario Ficticio (32999000-1)" },
+  ],
+  formulario: SOLICITUD_ACUERDO,
+  venta: null,
 };

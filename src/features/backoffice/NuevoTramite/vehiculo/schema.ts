@@ -101,7 +101,7 @@ const PERSONA_VACIA = {
 
 /** The form's starting values: the case being edited, or the client's records. */
 export function valoresIniciales(formulario: FormularioTramite, tramite?: TramiteBackoffice): VehiculoEntrada {
-  const guardado = tramite?.formulario;
+  const guardado = tramite?.formulario as SolicitudVehiculo | null | undefined;
   if (guardado) {
     return {
       ...guardado,
