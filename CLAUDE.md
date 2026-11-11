@@ -235,6 +235,16 @@ keeps the generic form above.
   notice contact (`SeccionesContratante sinContacto`), the owner in a
   `BloquePersona`, the vehicle (plate and VIN validated) and the lease terms.
   The client picker follows the type's `tipos_cliente`.
+- **Shareholders' agreement (PLT-05)**, `NuevoTramite/accionistas/`: the
+  company from the client's record, repeatable shareholders
+  (`useFieldArray`, each a `BloquePersona civil` plus shares and capital),
+  the articles the agreement changes, the agent, city and date. Articles are
+  added one of each kind, numbered by position, and moved with "Subir" and
+  "Bajar": they print in that order. `schema.ts` lists the kinds
+  (`ARTICULOS`); a new one is an entry there and its fields in the form.
+  Each article keeps every kind's fields as text and sends only its own.
+- `features/tramites/errores.ts` keeps the position of a backend error
+  inside a list (`accionistas.1.rut`), so it lands on its row.
 - `features/tramites/formulario/BloquePersona` is a party who is a natural
   person. Leaving the RUT looks them up (`GET /api/tramites/personas/?rut=`)
   and fills the block, or says a new person will be created; it can copy
