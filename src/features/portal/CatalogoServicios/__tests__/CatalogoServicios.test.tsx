@@ -107,6 +107,30 @@ describe("CatalogoServicios", () => {
     expect(within(tarjeta("Arriendo de vehículo")).getByText("Próximamente")).toBeInTheDocument();
   });
 
+  it("sells the documents online at their net price plus VAT", async () => {
+    vi.mocked(listarServicios).mockResolvedValue([
+      ...SERVICIOS.filter((s) => s.codigo !== "arriendo-vehiculo"),
+      servicio({
+        id: 4,
+        codigo: "arriendo-vehiculo",
+        nombre: "Arriendo de vehículo",
+        precio_base: "30000",
+        precio_incluye_iva: false,
+        se_vende_en_portal: true,
+      }),
+    ]);
+    renderCatalogo();
+
+    await screen.findByRole("heading", { name: "Arriendo de vehículo" });
+    const tarjetaVehiculo = within(tarjeta("Arriendo de vehículo"));
+    expect(tarjetaVehiculo.getByText("Disponible ahora")).toBeInTheDocument();
+    expect(tarjetaVehiculo.getByText("$30.000 + IVA")).toBeInTheDocument();
+    // The card itself is the link to the form.
+    expect(tarjeta("Arriendo de vehículo")).toHaveAttribute("href", "/tramites/arriendo-vehiculo/nuevo");
+    // A price that includes VAT stays as it is.
+    expect(within(tarjeta("Domicilio tributario")).getByText("$59.990")).toBeInTheDocument();
+  });
+
   it("navigates only from a bookable card with a route", async () => {
     const user = userEvent.setup();
     const router = renderCatalogo();

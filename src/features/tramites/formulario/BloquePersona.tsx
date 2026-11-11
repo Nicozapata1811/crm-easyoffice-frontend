@@ -43,12 +43,15 @@ export function BloquePersona<T extends FieldValues>({
   etiqueta,
   copiarDe,
   civil = false,
+  buscar: conBusqueda = true,
 }: {
   nombre: Path<T>;
   /** Names the block for assistive technology: its fields repeat other blocks'. */
   etiqueta: string;
   copiarDe?: { etiqueta: string; origen: Path<T> };
   civil?: boolean;
+  /** Look the RUT up in the records (staff only; the portal cannot). */
+  buscar?: boolean;
 }) {
   const { control, getValues, setValue } = useFormContext<T>();
   const [busqueda, setBusqueda] = useState<Busqueda>("sin_buscar");
@@ -59,7 +62,7 @@ export function BloquePersona<T extends FieldValues>({
 
   const buscar = async () => {
     const rut = String(getValues(ruta("rut")) ?? "");
-    if (!isValidRut(rut)) return;
+    if (!conBusqueda || !isValidRut(rut)) return;
     setBusqueda("buscando");
     try {
       const persona = await buscarPersona(normalizeRut(rut));
@@ -97,7 +100,7 @@ export function BloquePersona<T extends FieldValues>({
           slotProps={{ htmlInput: { onBlur: () => void buscar() } }}
         />
         <Typography role="status" sx={{ fontSize: 12.5, color: "text.secondary", alignSelf: "center", pb: 2 }}>
-          {AVISOS[busqueda]}
+          {conBusqueda ? AVISOS[busqueda] : ""}
         </Typography>
         <CampoTexto<T> nombre={ruta("nombres")} etiqueta="Nombres" />
         <CampoTexto<T> nombre={ruta("apellido_paterno")} etiqueta="Apellido paterno" />

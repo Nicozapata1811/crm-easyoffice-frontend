@@ -8,19 +8,17 @@ import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Controller, type FieldPath, FormProvider, useForm, useWatch } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
-import { crearTramiteBackoffice, editarTramiteBackoffice } from "../../../../api/tramites";
 import { DesgloseVenta } from "../../../../components/DesgloseVenta";
 import { PageHeading } from "../../../../components/PageHeading";
 import { SectionHeading } from "../../../../components/SectionHeading";
-import { codigoDeConflicto, erroresDeCampo } from "../../../tramites/errores";
+import { erroresDeCampo } from "../../../tramites/errores";
 import { BloquePersona } from "../../../tramites/formulario/BloquePersona";
 import { CampoTexto, Grilla } from "../../../tramites/formulario/campos";
 import { SeccionesContratante } from "../../../tramites/formulario/SeccionesContratante";
 import type { FormularioPropioProps } from "../formularios";
+import { useGuardarPropio } from "../useGuardarPropio";
 import {
   aSolicitudVehiculo,
   crearVehiculoSchema,
@@ -37,9 +35,8 @@ const Campo = CampoTexto<VehiculoEntrada>;
  * company's representative sign. Confirming the draft charges the client
  * the price shown, which they pay in the portal.
  */
-export function FormularioVehiculo({ formulario, tramite, tipo, clienteId, onCambiarCliente }: FormularioPropioProps) {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+export function FormularioVehiculo(props: FormularioPropioProps) {
+  const { formulario, tramite, portal = false } = props;
   const schema = useMemo(() => crearVehiculoSchema(formulario.fecha_min), [formulario.fecha_min]);
   const form = useForm<VehiculoEntrada, unknown, VehiculoForm>({
     resolver: zodResolver(schema),
@@ -49,25 +46,7 @@ export function FormularioVehiculo({ formulario, tramite, tipo, clienteId, onCam
   const { control, handleSubmit, setError } = form;
   const medioPago = useWatch({ control, name: "medio_pago" });
 
-  const enviar = useMutation({
-    mutationFn: (datos: VehiculoForm) => {
-      const solicitud = aSolicitudVehiculo(datos);
-      return tramite
-        ? editarTramiteBackoffice(tramite.id, solicitud)
-        : crearTramiteBackoffice({ ...solicitud, tipo, cliente: clienteId });
-    },
-    onSuccess: (guardado) => {
-      queryClient.setQueryData(["tramites", guardado.id], guardado);
-      void queryClient.invalidateQueries({ queryKey: ["tramites", "lista"] });
-      navigate(`/backoffice/tramites/${guardado.id}`);
-    },
-    onError: (error) => {
-      for (const [ruta, mensaje] of erroresDeCampo(error)) {
-        setError(ruta as FieldPath<VehiculoEntrada>, { message: mensaje });
-      }
-    },
-  });
-  const conflicto = codigoDeConflicto(enviar.error);
+  const { enviar, volver, textoVolver, conflicto } = useGuardarPropio<VehiculoEntrada>(props, setError);
   const sinCampo = erroresDeCampo(enviar.error).filter(([ruta]) => ["tipo", "cliente", "non_field_errors"].includes(ruta));
 
   return (
@@ -78,11 +57,11 @@ export function FormularioVehiculo({ formulario, tramite, tipo, clienteId, onCam
       />
 
       <FormProvider {...form}>
-        <Paper component="form" noValidate onSubmit={handleSubmit((datos) => enviar.mutate(datos))} sx={{ p: 4 }}>
+        <Paper component="form" noValidate onSubmit={handleSubmit((datos) => enviar.mutate(aSolicitudVehiculo(datos)))} sx={{ p: 4 }}>
           <SeccionesContratante
             sinContacto
             hoy={formulario.fecha_min}
-            ayudaRut="El RUT del cliente elegido. No se puede cambiar."
+            ayudaRut={portal ? "El RUT de tu empresa. No se puede cambiar." : "El RUT del cliente elegido. No se puede cambiar."}
             ayudaRepresentante="Quien firma por la empresa, la arrendataria."
           />
           <Grilla>
@@ -102,6 +81,7 @@ export function FormularioVehiculo({ formulario, tramite, tipo, clienteId, onCam
 
           <SectionHeading texto="Arrendador (dueño del vehículo)" />
           <BloquePersona<VehiculoEntrada>
+            buscar={!portal}
             nombre="arrendador"
             etiqueta="Arrendador"
             copiarDe={{ etiqueta: "El dueño es el representante legal", origen: "representante" }}
@@ -216,9 +196,9 @@ export function FormularioVehiculo({ formulario, tramite, tipo, clienteId, onCam
           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 3, gap: 2 }}>
             <Button
               variant="outlined"
-              onClick={() => (tramite ? navigate(`/backoffice/tramites/${tramite.id}`) : onCambiarCliente?.())}
+              onClick={volver}
             >
-              {tramite ? "← Volver al trámite" : "← Elegir otra empresa"}
+              {textoVolver}
             </Button>
             <Button type="submit" variant="contained" disabled={enviar.isPending}>
               {enviar.isPending ? "Enviando…" : "Generar el borrador del contrato"}

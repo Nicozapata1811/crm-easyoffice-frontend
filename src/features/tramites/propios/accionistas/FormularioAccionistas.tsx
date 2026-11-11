@@ -7,18 +7,15 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FieldPath, FormProvider, useFieldArray, useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { FormProvider, useFieldArray, useForm } from "react-hook-form";
 
-import { crearTramiteBackoffice, editarTramiteBackoffice } from "../../../../api/tramites";
 import { DesgloseVenta } from "../../../../components/DesgloseVenta";
 import { PageHeading } from "../../../../components/PageHeading";
 import { SectionHeading } from "../../../../components/SectionHeading";
-import { codigoDeConflicto, erroresDeCampo } from "../../../tramites/errores";
 import { BloquePersona } from "../../../tramites/formulario/BloquePersona";
 import { CampoTexto, Grilla } from "../../../tramites/formulario/campos";
 import type { FormularioPropioProps } from "../formularios";
+import { useGuardarPropio } from "../useGuardarPropio";
 import {
   ACCIONISTA_VACIO,
   type AcuerdoEntrada,
@@ -38,9 +35,8 @@ const Campo = CampoTexto<AcuerdoEntrada>;
  * change the statutes. Every shareholder signs; Easy Office is not a party.
  * The articles are chosen here and print in this order, numbered from 1.
  */
-export function FormularioAccionistas({ formulario, tramite, tipo, clienteId, onCambiarCliente }: FormularioPropioProps) {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+export function FormularioAccionistas(props: FormularioPropioProps) {
+  const { formulario, tramite, portal = false } = props;
   const empresa = empresaDe(formulario);
   const schema = useMemo(() => crearAcuerdoSchema(formulario.fecha_min), [formulario.fecha_min]);
   const form = useForm<AcuerdoEntrada, unknown, AcuerdoForm>({
@@ -58,26 +54,7 @@ export function FormularioAccionistas({ formulario, tramite, tipo, clienteId, on
   const articulos = useFieldArray({ control, name: "articulos" });
   const elegidos = new Set(articulos.fields.map((articulo) => articulo.tipo));
 
-  const enviar = useMutation({
-    mutationFn: (datos: AcuerdoForm) => {
-      const solicitud = aSolicitudAcuerdo(datos);
-      return tramite
-        ? editarTramiteBackoffice(tramite.id, solicitud)
-        : crearTramiteBackoffice({ ...solicitud, tipo, cliente: clienteId });
-    },
-    onSuccess: (guardado) => {
-      queryClient.setQueryData(["tramites", guardado.id], guardado);
-      void queryClient.invalidateQueries({ queryKey: ["tramites", "lista"] });
-      navigate(`/backoffice/tramites/${guardado.id}`);
-    },
-    onError: (error) => {
-      for (const [ruta, mensaje] of erroresDeCampo(error)) {
-        setError(ruta as FieldPath<AcuerdoEntrada>, { message: mensaje });
-      }
-    },
-  });
-  const conflicto = codigoDeConflicto(enviar.error);
-  const conErrores = erroresDeCampo(enviar.error).length > 0;
+  const { enviar, volver, textoVolver, conflicto, conErrores } = useGuardarPropio<AcuerdoEntrada>(props, setError);
 
   return (
     <Box sx={{ maxWidth: 820, mx: "auto" }}>
@@ -87,7 +64,7 @@ export function FormularioAccionistas({ formulario, tramite, tipo, clienteId, on
       />
 
       <FormProvider {...form}>
-        <Paper component="form" noValidate onSubmit={handleSubmit((datos) => enviar.mutate(datos))} sx={{ p: 4 }}>
+        <Paper component="form" noValidate onSubmit={handleSubmit((datos) => enviar.mutate(aSolicitudAcuerdo(datos)))} sx={{ p: 4 }}>
           <SectionHeading texto="Sociedad" primera />
           <Typography sx={{ fontSize: 13.5 }}>
             {empresa.razon_social}{" "}
@@ -110,7 +87,8 @@ export function FormularioAccionistas({ formulario, tramite, tipo, clienteId, on
                   </Button>
                 )}
               </Box>
-              <BloquePersona<AcuerdoEntrada> nombre={`accionistas.${indice}`} etiqueta={`Accionista ${indice + 1}`} civil />
+              <BloquePersona<AcuerdoEntrada>
+            buscar={!portal} nombre={`accionistas.${indice}`} etiqueta={`Accionista ${indice + 1}`} civil />
               <Grilla>
                 <Campo
                   nombre={`accionistas.${indice}.acciones`}
@@ -259,9 +237,9 @@ export function FormularioAccionistas({ formulario, tramite, tipo, clienteId, on
           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 3, gap: 2 }}>
             <Button
               variant="outlined"
-              onClick={() => (tramite ? navigate(`/backoffice/tramites/${tramite.id}`) : onCambiarCliente?.())}
+              onClick={volver}
             >
-              {tramite ? "← Volver al trámite" : "← Elegir otra empresa"}
+              {textoVolver}
             </Button>
             <Button type="submit" variant="contained" disabled={enviar.isPending}>
               {enviar.isPending ? "Enviando…" : "Generar el borrador del acuerdo"}

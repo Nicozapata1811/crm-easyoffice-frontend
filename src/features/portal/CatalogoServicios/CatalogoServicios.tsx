@@ -255,8 +255,9 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
         }}
       >
         {/* ASSUMPTION: pending validation with Easy Office. Prices are
-            reference values, and whether they include VAT is unresolved
-            (RN-44), so the card does not mention VAT. */}
+            reference values. A price that does not include VAT (the
+            documents' list prices, "más IVA") says so; whether the others
+            include it is unresolved (RN-44). */}
         {servicio.precio_base === null ? (
           <>
             <span>Precio</span>
@@ -265,7 +266,10 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
         ) : (
           <>
             <span>Precio referencial</span>
-            <span>{formatearPesos(Number(servicio.precio_base))}</span>
+            <span>
+              {formatearPesos(Number(servicio.precio_base))}
+              {servicio.precio_incluye_iva ? "" : " + IVA"}
+            </span>
           </>
         )}
       </Box>

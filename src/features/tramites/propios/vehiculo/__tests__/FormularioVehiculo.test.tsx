@@ -19,8 +19,8 @@ import {
   SOLICITUD_VEHICULO,
   TRAMITE_VEHICULO,
 } from "../../../../tramites/__tests__/fixtures";
-import { renderEn } from "../../../Clientes/__tests__/renderConSesion";
-import { NuevoTramite } from "../../NuevoTramite";
+import { renderEn } from "../../../../backoffice/Clientes/__tests__/renderConSesion";
+import { NuevoTramite } from "../../../../backoffice/NuevoTramite/NuevoTramite";
 import { aSolicitudVehiculo, crearVehiculoSchema, normalizarPatente, valoresIniciales } from "../schema";
 
 vi.mock("../../../../../api/clientes", () => ({ listarClientes: vi.fn() }));

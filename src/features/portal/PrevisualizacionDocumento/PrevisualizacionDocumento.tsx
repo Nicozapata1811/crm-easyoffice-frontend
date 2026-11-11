@@ -23,9 +23,18 @@ import { VisorPdf } from "../../tramites/VisorPdf";
 
 const CONSULTAR_CADA_MS = 2000;
 
+// The parties of the documents Easy Office is not a party to (PLT-03 …).
+const PARTES: Partial<Record<Documento["firmantes"][number]["rol"], string>> = {
+  arrendador: "Arrendador",
+  arrendatario: "Arrendatario",
+  accionista: "Accionista",
+};
+
 function rolFirmante(rol: Documento["firmantes"][number]["rol"], tramite: Tramite): string {
   if (rol === "cliente_representante") return "Representante legal de tu empresa";
   if (rol === "representante_emisor") return "Representante de Easy Office";
+  const parte = PARTES[rol];
+  if (parte) return parte;
   return esBodega(tramite)
     ? "Propietario de la bodega (autoriza su uso)"
     : "Propietario de la oficina (autoriza el domicilio)";
@@ -101,7 +110,7 @@ function Borrador({
   return (
     <>
       <PageHeading
-        titulo="Revisa el borrador de tu contrato"
+        titulo={contrato ? "Revisa el borrador de tu contrato" : `Revisa el borrador: ${tramite.tipo}`}
         bajada="Es el documento real que se firmará. Si algo no está bien, edita los datos y lo generamos de nuevo."
       />
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 320px" }, gap: 3, alignItems: "start" }}>
@@ -149,6 +158,18 @@ function Borrador({
                   </dd>
                 </>
               )}
+            </Box>
+          )}
+          {!contrato && tramite.resumen.length > 0 && (
+            <Box component="dl" sx={{ m: 0, fontSize: 13, "& dt": { color: "text.secondary", mt: 1.25 }, "& dd": { m: 0 } }}>
+              <dt>Servicio</dt>
+              <dd>{tramite.tipo}</dd>
+              {tramite.resumen.map((linea) => (
+                <Box key={linea.etiqueta} sx={{ display: "contents" }}>
+                  <dt>{linea.etiqueta}</dt>
+                  <dd>{linea.valor}</dd>
+                </Box>
+              ))}
             </Box>
           )}
           {documento && (

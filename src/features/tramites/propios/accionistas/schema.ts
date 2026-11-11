@@ -11,12 +11,11 @@ import { z } from "zod";
 import { isValidRut, normalizeRut } from "../../../../lib/rut";
 import type {
   ArticuloAcuerdo,
-  FormularioTramite,
   SolicitudAcuerdo,
-  TramiteBackoffice,
 } from "../../../../types/tramites";
 import { ESTADOS_CIVILES } from "../../../tramites/formulario/estadosCiviles";
 import { requerido } from "../../../tramites/formulario/schema";
+import type { DatosDelFormulario, SolicitudGuardada } from "../formularios";
 import { persona } from "../vehiculo/schema";
 
 const MAX_MONTO = 999_999_999;
@@ -142,7 +141,7 @@ export function articuloVacio(tipo: TipoArticulo, nombreFantasia = ""): AcuerdoE
 }
 
 /** The company as the agreement's form receives it. */
-export function empresaDe(formulario: FormularioTramite): {
+export function empresaDe(formulario: DatosDelFormulario): {
   rut: string;
   razon_social: string;
   nombre_fantasia: string;
@@ -156,7 +155,7 @@ export function empresaDe(formulario: FormularioTramite): {
 }
 
 /** The form's starting values: the case being edited, or one blank shareholder. */
-export function valoresIniciales(formulario: FormularioTramite, tramite?: TramiteBackoffice): AcuerdoEntrada {
+export function valoresIniciales(formulario: DatosDelFormulario, tramite?: SolicitudGuardada): AcuerdoEntrada {
   const guardado = tramite?.formulario as SolicitudAcuerdo | null | undefined;
   if (guardado) {
     return {

@@ -1,18 +1,26 @@
 /** All data here is synthetic. */
 
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../../../api/client";
 import {
+  buscarPersona,
   crearTramitePortal,
   editarTramitePortal,
   obtenerFormularioPortal,
   obtenerTramite,
 } from "../../../../api/tramites";
 import { renderEn } from "../../../backoffice/Clientes/__tests__/renderConSesion";
-import { FORMULARIO_PORTAL_BODEGA, TRAMITE, TRAMITE_BODEGA } from "../../../tramites/__tests__/fixtures";
+import {
+  FORMULARIO_ESTACIONAMIENTO,
+  FORMULARIO_PORTAL_BODEGA,
+  FORMULARIO_VEHICULO,
+  SOLICITUD_ESTACIONAMIENTO,
+  TRAMITE,
+  TRAMITE_BODEGA,
+} from "../../../tramites/__tests__/fixtures";
 import { EditarSolicitud, NuevaSolicitud } from "../Solicitudes";
 
 vi.mock("../../../../api/tramites", () => ({
@@ -23,6 +31,7 @@ vi.mock("../../../../api/tramites", () => ({
   editarTramitePortal: vi.fn(),
   crearDomicilio: vi.fn(),
   editarDomicilio: vi.fn(),
+  buscarPersona: vi.fn(),
 }));
 
 const TRAMITE_PORTAL = {
@@ -134,5 +143,68 @@ describe("FormularioTramitePortal (bodega)", () => {
     await user.click(screen.getByRole("button", { name: "Generar el borrador del contrato" }));
 
     expect(editarTramitePortal).toHaveBeenCalledWith(9, expect.objectContaining({ plan: "semestral", bodega: 10 }));
+  });
+});
+
+describe("FormularioTramitePortal (a document with its own form)", () => {
+  const portal = (datos: typeof FORMULARIO_VEHICULO, codigo: string) => ({
+    ...datos,
+    nombre: codigo,
+    motivo_no_disponible: "",
+    formulario: datos.formulario,
+  });
+
+  beforeEach(() => {
+    vi.mocked(buscarPersona).mockReset();
+    vi.mocked(crearTramitePortal).mockReset();
+    vi.mocked(editarTramitePortal).mockReset();
+  });
+
+  it("draws the vehicle lease form for the client, who never looks people up", async () => {
+    vi.mocked(obtenerFormularioPortal).mockResolvedValue(portal(FORMULARIO_VEHICULO, "Arriendo de vehículo"));
+    const user = userEvent.setup();
+    renderEn("/tramites/arriendo-vehiculo/nuevo", [
+      { path: "/tramites/:tipo/nuevo", element: <NuevaSolicitud /> },
+    ]);
+
+    expect(await screen.findByRole("heading", { name: "Arriendo de vehículo" })).toBeInTheDocument();
+    expect(screen.getByText("El RUT de tu empresa. No se puede cambiar.")).toBeInTheDocument();
+    const rut = within(screen.getByRole("group", { name: "Arrendador" })).getByLabelText("RUT");
+    await user.type(rut, "32333444-7");
+    await user.tab();
+
+    expect(buscarPersona).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "← Volver al catálogo" })).toBeInTheDocument();
+    expect(screen.getByText("Total").nextSibling).toHaveTextContent("$35.700");
+  });
+
+  it("files the client's request and goes to its draft", async () => {
+    vi.mocked(obtenerFormularioPortal).mockResolvedValue(
+      portal(FORMULARIO_ESTACIONAMIENTO, "Arriendo de estacionamiento"),
+    );
+    vi.mocked(obtenerTramite).mockResolvedValue({
+      ...TRAMITE,
+      id: 21,
+      tipo: "Arriendo de estacionamiento",
+      tipo_codigo: "arriendo-estacionamiento",
+      contrato: null,
+      // The client's copy leaves the account number blank: they type it again.
+      formulario: { ...SOLICITUD_ESTACIONAMIENTO, cuenta: { ...SOLICITUD_ESTACIONAMIENTO.cuenta, numero: "" } },
+    });
+    vi.mocked(editarTramitePortal).mockResolvedValue({ ...TRAMITE, id: 21 });
+    const user = userEvent.setup();
+    renderEn("/tramites/21/editar", [
+      { path: "/tramites/:tramiteId/editar", element: <EditarSolicitud /> },
+      { path: "/tramites/:tramiteId/documento", element: <p>Borrador</p> },
+    ]);
+
+    const numero = await screen.findByLabelText("Número de cuenta");
+    expect(numero).toHaveValue("");
+    expect(screen.getByText("Escríbelo de nuevo: por seguridad no lo mostramos.")).toBeInTheDocument();
+    await user.type(numero, SOLICITUD_ESTACIONAMIENTO.cuenta.numero);
+    await user.click(screen.getByRole("button", { name: "Generar el borrador del contrato" }));
+
+    expect(await screen.findByText("Borrador")).toBeInTheDocument();
+    expect(editarTramitePortal).toHaveBeenCalledWith(21, SOLICITUD_ESTACIONAMIENTO);
   });
 });

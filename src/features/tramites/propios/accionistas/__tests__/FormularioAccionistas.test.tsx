@@ -16,8 +16,8 @@ import {
 } from "../../../../../api/tramites";
 import { erroresDeCampo } from "../../../../tramites/errores";
 import { FORMULARIO_ACUERDO, SOLICITUD_ACUERDO, TRAMITE_ACUERDO } from "../../../../tramites/__tests__/fixtures";
-import { renderEn } from "../../../Clientes/__tests__/renderConSesion";
-import { NuevoTramite } from "../../NuevoTramite";
+import { renderEn } from "../../../../backoffice/Clientes/__tests__/renderConSesion";
+import { NuevoTramite } from "../../../../backoffice/NuevoTramite/NuevoTramite";
 import { aSolicitudAcuerdo, crearAcuerdoSchema, valoresIniciales } from "../schema";
 
 vi.mock("../../../../../api/clientes", () => ({ listarClientes: vi.fn() }));

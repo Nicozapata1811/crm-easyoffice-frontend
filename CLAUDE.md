@@ -118,6 +118,8 @@ in the backend's order.
   other card is dimmed "Próximamente". A bookable service with no route
   warns in the console while developing.
 - Prices read "Precio referencial", or "Por confirmar" when there is none.
+  A net price (`precio_incluye_iva` false: the documents' list prices)
+  adds "+ IVA".
 - The search box filters the cards client-side by name and description,
   ignoring case and accents.
 
@@ -229,13 +231,23 @@ executive starts it for a company client.
 **Documents implemented directly (PLT-03 …)**. The configurable engine is out
 of the MVP (team decision, 05-11-2026): no configuration screens, no generic
 form engine. A case type whose backend `formulario` names a template code
-gets its own form, registered in `NuevoTramite/formularios.ts`; any other type
-keeps the generic form above.
-- **Vehicle lease (PLT-03)**, `NuevoTramite/vehiculo/`: section A without the
+gets its own form, in `features/tramites/propios/` and registered in
+`propios/formularios.ts`; any other type keeps the generic forms above.
+- **Both channels.** The three documents are sold online: the catalogue
+  routes them (`CatalogoServicios/rutas.ts`) to `/tramites/:tipo/nuevo`,
+  where `FormularioTramitePortal` draws the type's own form with `portal`.
+  The backoffice's `NuevoTramite` draws the same form. `useGuardarPropio`
+  creates or edits through the portal or the backoffice API and goes to the
+  draft (`/tramites/:id/documento`) or the case detail. In the portal,
+  `BloquePersona` never looks people up (`buscar={false}`): the lookup
+  endpoint is staff-only. The draft page shows the case's `resumen` and
+  the parties as signers when there is no contract; confirm, pay and status
+  are the domicile's screens.
+- **Vehicle lease (PLT-03)**, `propios/vehiculo/`: section A without the
   notice contact (`SeccionesContratante sinContacto`), the owner in a
   `BloquePersona`, the vehicle (plate and VIN validated) and the lease terms.
   The client picker follows the type's `tipos_cliente`.
-- **Shareholders' agreement (PLT-05)**, `NuevoTramite/accionistas/`: the
+- **Shareholders' agreement (PLT-05)**, `propios/accionistas/`: the
   company from the client's record, repeatable shareholders
   (`useFieldArray`, each a `BloquePersona civil` plus shares and capital),
   the articles the agreement changes, the agent, city and date. Articles are
@@ -243,6 +255,15 @@ keeps the generic form above.
   "Bajar": they print in that order. `schema.ts` lists the kinds
   (`ARTICULOS`); a new one is an entry there and its fields in the form.
   Each article keeps every kind's fields as text and sends only its own.
+- **Parking-space lease (PLT-04)**, `propios/estacionamiento/`: for
+  **person** clients (the picker lists people, from the type's
+  `tipos_cliente`). The lessor and the lessee are `BloquePersona civil`
+  blocks; the lessee is the client, pre-filled from their record, and must
+  keep the client's RUT. Then the apartment and its registration, the space,
+  the rent, the lessor's bank account and the terms. The account number is
+  reserved: the case screens show only `****` and its last four digits (the
+  backend's `resumen`); only the backoffice edit form receives it. The
+  client's copy comes blank, so editing in the portal asks for it again.
 - `features/tramites/errores.ts` keeps the position of a backend error
   inside a list (`accionistas.1.rut`), so it lands on its row.
 - `features/tramites/formulario/BloquePersona` is a party who is a natural
@@ -254,8 +275,9 @@ keeps the generic form above.
   `EstadoTramite` show `resumen`, label/value lines the backend builds, so
   they need no per-document code. Signer roles `arrendador`, `arrendatario`
   and `accionista` are worded in `features/tramites/firmantes.ts`.
-- Confirming the draft creates the sale; the client pays it in the portal
-  ("Ir al pago", the existing checkout). If the client has no portal account
+- Confirming the draft (the client in the portal, or the executive)
+  creates the sale; the client pays it in the portal ("Ir al pago", the
+  existing checkout). If a backoffice case's client has no portal account
   (`cliente.tiene_cuenta_portal`), `DetalleTramite` says they must create it;
   there is no manual "paid".
 - **Net, VAT and total** come from the API and are shown by

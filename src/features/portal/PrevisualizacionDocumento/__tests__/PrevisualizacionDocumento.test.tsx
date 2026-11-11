@@ -12,7 +12,7 @@ import {
   obtenerTramite,
 } from "../../../../api/tramites";
 import { renderEn } from "../../../backoffice/Clientes/__tests__/renderConSesion";
-import { DOCUMENTO, TRAMITE, TRAMITE_A_PAGAR } from "../../../tramites/__tests__/fixtures";
+import { DOCUMENTO, TRAMITE, TRAMITE_A_PAGAR, TRAMITE_VEHICULO } from "../../../tramites/__tests__/fixtures";
 import { PrevisualizacionDocumento } from "../PrevisualizacionDocumento";
 
 vi.mock("../../../../api/tramites", () => ({
@@ -94,5 +94,43 @@ describe("PrevisualizacionDocumento", () => {
 
     expect(await screen.findByText(/La fecha de inicio ya pasó/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Elige una nueva" })).toHaveAttribute("href", "/tramites/7/editar");
+  });
+});
+
+describe("PrevisualizacionDocumento (a case without a contract)", () => {
+  beforeAll(() => {
+    URL.createObjectURL = vi.fn(() => "blob:borrador");
+    URL.revokeObjectURL = vi.fn();
+  });
+  afterAll(() => {
+    URL.createObjectURL = crearUrl;
+    URL.revokeObjectURL = revocarUrl;
+  });
+
+  it("shows the case's own data and its parties as signers", async () => {
+    vi.mocked(obtenerTramite).mockResolvedValue({
+      ...TRAMITE,
+      tipo: "Arriendo de vehículo",
+      tipo_codigo: "arriendo-vehiculo",
+      contrato: null,
+      resumen: TRAMITE_VEHICULO.resumen,
+    });
+    vi.mocked(listarDocumentos).mockResolvedValue([
+      {
+        ...DOCUMENTO,
+        firmantes: [{ ...DOCUMENTO.firmantes[0], rol: "arrendador", nombre: "Rodrigo Ignacio Inventado Ficticio" }],
+      },
+    ]);
+    vi.mocked(descargarDocumento).mockResolvedValue({
+      blob: new Blob(["%PDF-1.7"], { type: "application/pdf" }),
+      nombreArchivo: "TRA-000007-v1.pdf",
+    });
+    renderBorrador();
+
+    expect(await screen.findByRole("heading", { name: "Revisa el borrador: Arriendo de vehículo" })).toBeInTheDocument();
+    expect(screen.getByText("Patente")).toBeInTheDocument();
+    expect(screen.getByText("BBDF12")).toBeInTheDocument();
+    expect(await screen.findByText(/Rodrigo Ignacio Inventado Ficticio — Arrendador/)).toBeInTheDocument();
+    expect(screen.queryByText("Contrato")).not.toBeInTheDocument();
   });
 });

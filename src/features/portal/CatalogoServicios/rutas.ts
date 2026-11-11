@@ -8,6 +8,9 @@
 export const RUTA_POR_SERVICIO: Readonly<Record<string, string>> = {
   "domicilio-tributario": "/tramites/domicilio-tributario/nuevo",
   bodega: "/tramites/bodega/nuevo",
+  "arriendo-vehiculo": "/tramites/arriendo-vehiculo/nuevo",
+  "arriendo-estacionamiento": "/tramites/arriendo-estacionamiento/nuevo",
+  "acuerdo-accionistas": "/tramites/acuerdo-accionistas/nuevo",
 };
 
 export function rutaDeServicio(codigo: string): string | undefined {
