@@ -34,7 +34,7 @@ import { codigoDeConflicto, erroresDeCampo } from "../../tramites/errores";
 import { CampoTexto, Grilla, Opcion } from "../../tramites/formulario/campos";
 import { SeccionesContratante } from "../../tramites/formulario/SeccionesContratante";
 import { SelectorPlan } from "../../tramites/formulario/selectores";
-import { FORMULARIOS } from "./formularios";
+import { FORMULARIOS } from "../../tramites/propios/formularios";
 import {
   aSolicitudTramite,
   conPlanes,
@@ -190,7 +190,7 @@ function Formulario({
         </Alert>
         {onCambiarCliente && (
           <Button sx={{ mt: 2 }} onClick={onCambiarCliente}>
-            ← Elegir otra empresa
+            ← Elegir otro cliente
           </Button>
         )}
       </Box>

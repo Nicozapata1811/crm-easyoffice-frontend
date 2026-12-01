@@ -7,6 +7,8 @@ import type {
   FormularioPortal,
   FormularioTramite,
   PlanDomicilio,
+  SolicitudAcuerdo,
+  SolicitudEstacionamiento,
   SolicitudVehiculo,
   Tramite,
   TramiteBackoffice,
@@ -134,6 +136,7 @@ export const TRAMITE: Tramite = {
     ],
   },
   resumen: [],
+  formulario: null,
   venta: null,
   eventos: [
     { fecha: "2026-10-16T10:00:00-03:00", estado_nuevo: "iniciado", motivo_nuevo: "" },
@@ -414,6 +417,8 @@ export const FORMULARIO_PORTAL_BODEGA: FormularioPortal = {
   planes: PLANES_BODEGA,
   inmuebles: FORMULARIO_BODEGA.inmuebles,
   datos: FORMULARIO.datos,
+  formulario: null,
+  precio: null,
 };
 
 /** The backoffice form of the vehicle lease (PLT-03): its own form, list price plus VAT. */
@@ -509,4 +514,174 @@ export const TRAMITE_VEHICULO: TramiteBackoffice = {
       },
     ],
   },
+};
+
+/** The backoffice form of the shareholders' agreement (PLT-05). */
+export const FORMULARIO_ACUERDO: FormularioTramite = {
+  ...FORMULARIO_VEHICULO,
+  datos: {
+    empresa: { rut: "76543210-3", razon_social: "Comercial Ficticia del Sur SpA", nombre_fantasia: "Ficticia Sur" },
+  } as never,
+  formulario: "PLT-05",
+  precio: {
+    servicio: "Acuerdo de accionistas",
+    precio_confirmado: false,
+    neto: "50000",
+    iva: "9500",
+    total: "59500",
+  },
+};
+
+export const SOLICITUD_ACUERDO: SolicitudAcuerdo = {
+  ciudad: "Santiago",
+  fecha: "2026-10-16",
+  accionistas: [
+    {
+      rut: "32555666-8",
+      nombres: "Valentina Paz",
+      apellido_paterno: "Supuesta",
+      apellido_materno: "Imaginada",
+      nacionalidad: "chilena",
+      estado_civil: "soltero",
+      profesion: "ingeniera comercial",
+      domicilio: "Calle de Mentira 321",
+      comuna: "Ñuñoa",
+      region: "Región Metropolitana de Santiago",
+      email: "accionista1@persona-ficticia.example",
+      acciones: 600,
+      capital: 600000,
+    },
+    {
+      rut: "32777888-9",
+      nombres: "Tomás Andrés",
+      apellido_paterno: "Inexistente",
+      apellido_materno: "",
+      nacionalidad: "chilena",
+      estado_civil: "casado",
+      profesion: "contador auditor",
+      domicilio: "Pasaje Irreal 9",
+      comuna: "Maipú",
+      region: "Región Metropolitana de Santiago",
+      email: "",
+      acciones: 400,
+      capital: 400000,
+    },
+  ],
+  articulos: [
+    { tipo: "razon_social", nueva: "Nueva Ficticia del Norte SpA" },
+    {
+      tipo: "representante",
+      saliente: "Pedro Saliente Inventado",
+      entrante_nombre: "Marta Entrante Supuesta",
+      entrante_rut: "33111222-4",
+    },
+  ],
+  mandatario: { nombre: "Luis Mandatario Ficticio", rut: "32999000-1" },
+};
+
+/** A shareholders' agreement an executive started, with its draft to review. */
+export const TRAMITE_ACUERDO: TramiteBackoffice = {
+  ...TRAMITE_VEHICULO,
+  id: 13,
+  folio: "TRA-000013",
+  tipo: "Acuerdo de accionistas",
+  tipo_codigo: "acuerdo-accionistas",
+  motivo: { codigo: "revision_borrador", nombre: "Revisión del borrador", texto_cliente: "" },
+  accion_cliente: null,
+  resumen: [
+    { etiqueta: "Accionista 1", valor: "Valentina Paz Supuesta Imaginada (32555666-8), 600 acciones, $600.000" },
+    { etiqueta: "Artículo 1", valor: "Cambio de razón social" },
+    { etiqueta: "Mandatario", valor: "Luis Mandatario Ficticio (32999000-1)" },
+  ],
+  formulario: SOLICITUD_ACUERDO,
+  venta: null,
+};
+
+const ARRENDATARIA = {
+  rut: "33333444-5",
+  nombres: "Francisca Belén",
+  apellido_paterno: "Ficticia",
+  apellido_materno: "Prueba",
+  nacionalidad: "chilena",
+  estado_civil: "soltero",
+  profesion: "periodista",
+  domicilio: "Avenida Simulada 1500, depto. 81",
+  comuna: "Providencia",
+  region: "Región Metropolitana de Santiago",
+  email: "arrendataria@persona-ficticia.example",
+};
+
+/** The backoffice form of the parking-space lease (PLT-04): a person client. */
+export const FORMULARIO_ESTACIONAMIENTO: FormularioTramite = {
+  ...FORMULARIO_VEHICULO,
+  datos: { arrendatario: ARRENDATARIA } as never,
+  formulario: "PLT-04",
+  precio: {
+    servicio: "Arriendo de estacionamiento",
+    precio_confirmado: false,
+    neto: "30000",
+    iva: "5700",
+    total: "35700",
+  },
+};
+
+export const SOLICITUD_ESTACIONAMIENTO: SolicitudEstacionamiento = {
+  fecha: "2026-10-16",
+  arrendador: {
+    rut: "33555666-6",
+    nombres: "Joaquín Ignacio",
+    apellido_paterno: "Propietario",
+    apellido_materno: "Inventado",
+    nacionalidad: "chilena",
+    estado_civil: "casado",
+    profesion: "arquitecto",
+    domicilio: "Calle Imaginaria 77",
+    comuna: "Las Condes",
+    region: "Región Metropolitana de Santiago",
+    email: "arrendador@persona-ficticia.example",
+  },
+  arrendatario: ARRENDATARIA,
+  inmueble: {
+    numero_depto: "1204",
+    direccion: "Avenida Simulada 1500",
+    comuna: "Providencia",
+    region: "Región Metropolitana de Santiago",
+    fojas: "4321",
+    numero: "5678",
+    conservador: "Santiago",
+    registro: "Registro de Propiedad",
+    anio: 2019,
+  },
+  estacionamiento: { numero: "E-45", piso: "-2" },
+  renta: 80000,
+  cuenta: {
+    tipo: "corriente",
+    banco: "Banco Ficticio",
+    numero: "00-123-45678-9",
+    correo_aviso: "pagos@persona-ficticia.example",
+  },
+  plazo_meses: 12,
+  fecha_inicio: "2026-12-01",
+  renovacion_meses: 6,
+};
+
+/** A parking-space lease an executive started for a person client. */
+export const TRAMITE_ESTACIONAMIENTO: TramiteBackoffice = {
+  ...TRAMITE_VEHICULO,
+  id: 14,
+  folio: "TRA-000014",
+  tipo: "Arriendo de estacionamiento",
+  tipo_codigo: "arriendo-estacionamiento",
+  cliente: {
+    id: 9,
+    codigo: "CLI-000009",
+    nombre: "Francisca Belén Ficticia Prueba",
+    rut: "33333444-5",
+    tiene_cuenta_portal: false,
+  },
+  resumen: [
+    { etiqueta: "Estacionamiento", valor: "N° E-45, piso -2" },
+    { etiqueta: "Cuenta para el pago", valor: "corriente Banco Ficticio ****6789" },
+  ],
+  formulario: SOLICITUD_ESTACIONAMIENTO,
 };

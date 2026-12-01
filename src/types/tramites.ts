@@ -155,8 +155,58 @@ export interface SolicitudVehiculo {
   medio_pago_otro: string;
 }
 
+/** A party introduced with their civil data (a shareholder, a lessor). */
+export interface PersonaCivilSolicitud extends PersonaSolicitud {
+  nacionalidad: string;
+  estado_civil: string;
+  profesion: string;
+  region: string;
+}
+
+/** An article of a shareholders' agreement: its kind and that kind's fields. */
+export type ArticuloAcuerdo =
+  | { tipo: "representante"; saliente: string; entrante_nombre: string; entrante_rut: string }
+  | { tipo: "razon_social"; nueva: string }
+  | { tipo: "nombre_fantasia"; actual: string; nuevo: string };
+
+/** The shareholders' agreement (PLT-05) as its form posts it and a saved case returns it. */
+export interface SolicitudAcuerdo {
+  ciudad: string;
+  fecha: string;
+  accionistas: (PersonaCivilSolicitud & { acciones: number; capital: number })[];
+  /** In the order they print, numbered from 1. */
+  articulos: ArticuloAcuerdo[];
+  mandatario: { nombre: string; rut: string };
+}
+
+/** The parking-space lease (PLT-04) as its form posts it and a saved case returns it. */
+export interface SolicitudEstacionamiento {
+  fecha: string;
+  arrendador: PersonaCivilSolicitud;
+  /** The client: their own person. */
+  arrendatario: PersonaCivilSolicitud;
+  inmueble: {
+    numero_depto: string;
+    direccion: string;
+    comuna: string;
+    region: string;
+    fojas: string;
+    numero: string;
+    conservador: string;
+    registro: string;
+    anio: number;
+  };
+  estacionamiento: { numero: string; piso: string };
+  renta: number;
+  /** The number is reserved: only the backoffice edit payload carries it. */
+  cuenta: { tipo: "corriente" | "vista" | "ahorro" | "rut"; banco: string; numero: string; correo_aviso: string };
+  plazo_meses: number;
+  fecha_inicio: string;
+  renovacion_meses: number;
+}
+
 /** The request of a type with its own form, one shape per template. */
-export type SolicitudPropia = SolicitudVehiculo;
+export type SolicitudPropia = SolicitudVehiculo | SolicitudAcuerdo | SolicitudEstacionamiento;
 
 /** A property a request can name: a branch office or a warehouse. */
 export interface InmuebleFormulario {
@@ -231,6 +281,9 @@ export interface FormularioPortal {
   planes: PlanDomicilio[];
   inmuebles: Record<string, InmuebleFormulario[]>;
   datos: DatosContratante | null;
+  /** The template code of the type's own form (PLT-03 …), or null. */
+  formulario: string | null;
+  precio: PrecioTramite | null;
 }
 
 /** A request the client files in the portal for a type sold by plan (PLT-02). */
@@ -303,6 +356,11 @@ export interface Tramite {
   contrato: ContratoTramite | null;
   /** A case without a contract (PLT-03 …) in label/value lines; else empty. */
   resumen: { etiqueta: string; valor: string }[];
+  /**
+   * A case with its own form, as that form's payload, to edit it. The
+   * client's copy leaves reserved data blank (a bank account number).
+   */
+  formulario: SolicitudPropia | null;
   venta: VentaTramite | null;
   eventos: EventoTramite[];
   created_at: string;
@@ -318,8 +376,6 @@ export interface EventoTramiteBackoffice extends EventoTramite {
 /** The executive also sees the client, the internal note and who moved it. */
 export interface TramiteBackoffice extends Omit<Tramite, "eventos"> {
   cliente: { id: number; codigo: string; nombre: string; rut: string; tiene_cuenta_portal: boolean };
-  /** A case with its own form, as that form's payload, to edit it. */
-  formulario: SolicitudPropia | null;
   detalle_pendiente: string;
   canal: "portal" | "backoffice";
   eventos: EventoTramiteBackoffice[];

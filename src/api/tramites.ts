@@ -43,11 +43,11 @@ export function obtenerFormularioPortal(tipo: string, signal?: AbortSignal): Pro
   return api.get(`/portal/tramites/formulario/?${params.toString()}`, signal);
 }
 
-export function crearTramitePortal(tipo: string, solicitud: SolicitudPortal): Promise<Tramite> {
+export function crearTramitePortal(tipo: string, solicitud: SolicitudPortal | SolicitudPropia): Promise<Tramite> {
   return api.post("/portal/tramites/", { ...solicitud, tipo });
 }
 
-export function editarTramitePortal(tramiteId: number, solicitud: SolicitudPortal): Promise<Tramite> {
+export function editarTramitePortal(tramiteId: number, solicitud: SolicitudPortal | SolicitudPropia): Promise<Tramite> {
   return api.put(`/portal/tramites/${tramiteId}/`, solicitud);
 }
 

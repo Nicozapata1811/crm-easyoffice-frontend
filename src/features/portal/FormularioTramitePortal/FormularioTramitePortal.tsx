@@ -19,6 +19,7 @@ import { CampoTexto, Grilla } from "../../tramites/formulario/campos";
 import { ROLES, rolesDe } from "../../tramites/formulario/roles";
 import { SeccionesContratante } from "../../tramites/formulario/SeccionesContratante";
 import { SelectorInmueble, SelectorPlan } from "../../tramites/formulario/selectores";
+import { FORMULARIOS } from "../../tramites/propios/formularios";
 import {
   aSolicitudPortal,
   crearSolicitudSchema,
@@ -29,6 +30,7 @@ import {
 
 /**
  * The portal form of a case type sold online by plan (the bodega, PLT-02),
+ * or the type's own form when the backend names one (PLT-03 …),
  * built from what `GET /api/portal/tramites/formulario/` offers: the same
  * contracting-party sections as the domicile, the plan, one property per
  * role and the start date. With `tramite` it edits a request not yet paid.
@@ -68,6 +70,8 @@ export function FormularioTramitePortal({ tipo, tramite }: { tipo: string; trami
       </Box>
     );
   }
+  const Propio = formulario.data.formulario ? FORMULARIOS[formulario.data.formulario] : undefined;
+  if (Propio) return <Propio portal tipo={tipo} formulario={formulario.data} tramite={tramite} />;
   return <Contenido tipo={tipo} formulario={formulario.data} tramite={tramite} />;
 }
 

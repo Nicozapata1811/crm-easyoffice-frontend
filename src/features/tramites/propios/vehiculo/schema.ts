@@ -8,8 +8,9 @@
 import { z } from "zod";
 
 import { isValidRut, normalizeRut } from "../../../../lib/rut";
-import type { FormularioTramite, SolicitudVehiculo, TramiteBackoffice } from "../../../../types/tramites";
+import type { SolicitudVehiculo } from "../../../../types/tramites";
 import { camposContratante, requerido } from "../../../tramites/formulario/schema";
+import type { DatosDelFormulario, SolicitudGuardada } from "../formularios";
 
 // ASSUMPTION: pending validation with Easy Office. Chilean plates: cars
 // AA1111 and BBBB11; motorcycles AA111 and BBB11.
@@ -100,8 +101,8 @@ const PERSONA_VACIA = {
 };
 
 /** The form's starting values: the case being edited, or the client's records. */
-export function valoresIniciales(formulario: FormularioTramite, tramite?: TramiteBackoffice): VehiculoEntrada {
-  const guardado = tramite?.formulario;
+export function valoresIniciales(formulario: DatosDelFormulario, tramite?: SolicitudGuardada): VehiculoEntrada {
+  const guardado = tramite?.formulario as SolicitudVehiculo | null | undefined;
   if (guardado) {
     return {
       ...guardado,

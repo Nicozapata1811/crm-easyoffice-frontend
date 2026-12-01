@@ -24,6 +24,7 @@ import {
   FORMULARIO_BODEGA,
   TRAMITE_BACKOFFICE,
   TRAMITE_BODEGA,
+  TRAMITE_ESTACIONAMIENTO,
   TRAMITE_VEHICULO,
 } from "../../../tramites/__tests__/fixtures";
 import { EJECUTIVO, renderEn } from "../../Clientes/__tests__/renderConSesion";
@@ -312,6 +313,17 @@ describe("DetalleTramite: a case without a contract (PLT-03)", () => {
 
     expect(await screen.findByText(/El cliente debe crear su cuenta en el portal/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /pagad/i })).not.toBeInTheDocument();
+  });
+
+  it("shows a parking lease's account masked, never its number", async () => {
+    vi.mocked(obtenerTramiteBackoffice).mockResolvedValue(TRAMITE_ESTACIONAMIENTO);
+    renderDetalle();
+
+    expect(await screen.findByText("Cuenta para el pago")).toBeInTheDocument();
+    expect(screen.getByText("Cuenta para el pago").nextSibling).toHaveTextContent(
+      "corriente Banco Ficticio ****6789",
+    );
+    expect(screen.queryByText(/00-123-45678-9/)).not.toBeInTheDocument();
   });
 
   it("drops the notice once the case no longer waits for payment", async () => {
