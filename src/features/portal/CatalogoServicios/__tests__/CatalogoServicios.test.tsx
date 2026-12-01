@@ -22,6 +22,8 @@ function servicio(datos: Partial<Servicio> & Pick<Servicio, "codigo" | "nombre">
     ciclo_pago_default: null,
     visible_en_portal: true,
     se_vende_en_portal: false,
+    // A price that includes VAT is what the client pays.
+    precio_total: datos.precio_base ?? null,
     ...datos,
   };
 }
@@ -107,7 +109,7 @@ describe("CatalogoServicios", () => {
     expect(within(tarjeta("Arriendo de vehículo")).getByText("Próximamente")).toBeInTheDocument();
   });
 
-  it("sells the documents online at their net price plus VAT", async () => {
+  it("sells the documents online at their price with VAT, shown like any other", async () => {
     vi.mocked(listarServicios).mockResolvedValue([
       ...SERVICIOS.filter((s) => s.codigo !== "arriendo-vehiculo"),
       servicio({
@@ -116,6 +118,7 @@ describe("CatalogoServicios", () => {
         nombre: "Arriendo de vehículo",
         precio_base: "30000",
         precio_incluye_iva: false,
+        precio_total: "35700",
         se_vende_en_portal: true,
       }),
     ]);
@@ -124,7 +127,9 @@ describe("CatalogoServicios", () => {
     await screen.findByRole("heading", { name: "Arriendo de vehículo" });
     const tarjetaVehiculo = within(tarjeta("Arriendo de vehículo"));
     expect(tarjetaVehiculo.getByText("Disponible ahora")).toBeInTheDocument();
-    expect(tarjetaVehiculo.getByText("$30.000 + IVA")).toBeInTheDocument();
+    // What the client pays, from the backend, with no "+ IVA".
+    expect(tarjetaVehiculo.getByText("$35.700")).toBeInTheDocument();
+    expect(screen.queryByText(/IVA/)).not.toBeInTheDocument();
     // The card itself is the link to the form.
     expect(tarjeta("Arriendo de vehículo")).toHaveAttribute("href", "/tramites/arriendo-vehiculo/nuevo");
     // A price that includes VAT stays as it is.

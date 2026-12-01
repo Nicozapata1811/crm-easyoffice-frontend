@@ -14,6 +14,8 @@ export interface Servicio {
   descripcion: string;
   precio_base: string | null;
   precio_incluye_iva: boolean;
+  /** The list price with VAT, what the client pays; null without a price. */
+  precio_total: string | null;
   precio_confirmado: boolean;
   ciclo_pago_default: string | null;
   visible_en_portal: boolean;

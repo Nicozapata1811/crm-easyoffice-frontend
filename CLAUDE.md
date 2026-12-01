@@ -124,9 +124,12 @@ under a hero with the search box.
   (service `codigo` → route; the backend holds no frontend routes). Any
   other card is dimmed "Próximamente". A bookable service with no route
   warns in the console while developing.
-- Prices read "Precio" (the team dropped "referencial" from the cards;
-  prices are still unconfirmed, see the `ASSUMPTION` in the card), or "Por
-  confirmar" when there is none. An available card ends with an arrow.
+- Every card shows "Precio" and `precio_total`, the price with VAT the
+  client pays, computed by the backend (a net list price is shown with its
+  VAT, never as "+ IVA"), or "Por confirmar" when there is none. The team
+  dropped "referencial" from the cards; prices are still unconfirmed (see
+  the `ASSUMPTION` in the card). An available card ends with an arrow.
+  Needs the backend's `precio_total` (PR #109).
 - On a desktop screen (from 1366×657) the whole landing fits without
   scrolling: a slim hero with the search beside the title, and every
   section in one row of equal-width cards (each section is as wide as its

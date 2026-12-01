@@ -357,15 +357,13 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
         }}
       >
         {/* ASSUMPTION: pending validation with Easy Office. Prices are not
-            confirmed. A price that does not include VAT (the documents' list
-            prices, "más IVA") says so; whether the others include it is
-            unresolved (RN-44). */}
+            confirmed. Every card shows what the client pays, VAT included
+            (`precio_total`, computed by the backend); whether the list
+            prices that claim to include it really do is unresolved (RN-44). */}
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontSize: 11, color: "text.hint" }}>Precio</Typography>
           <Typography sx={{ fontSize: 14.5, fontWeight: 600, whiteSpace: "nowrap" }}>
-            {servicio.precio_base === null
-              ? "Por confirmar"
-              : `${formatearPesos(Number(servicio.precio_base))}${servicio.precio_incluye_iva ? "" : " + IVA"}`}
+            {servicio.precio_total === null ? "Por confirmar" : formatearPesos(Number(servicio.precio_total))}
           </Typography>
         </Box>
         {ruta && (
