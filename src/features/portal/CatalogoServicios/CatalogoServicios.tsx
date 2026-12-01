@@ -1,21 +1,23 @@
-import { useEffect, useState } from "react";
+import { createElement, useEffect, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
+import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import SearchOutlined from "@mui/icons-material/SearchOutlined";
 import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink } from "react-router-dom";
 
 import { listarServicios } from "../../../api/portal";
 import { listarTramites } from "../../../api/tramites";
-import { PageHeading } from "../../../components/PageHeading";
 import { formatearPesos } from "../../../lib/formato";
 import { useSesion } from "../../auth/useSesion";
 import type { Servicio } from "../../../types/ventas";
 import { rutaDeServicio } from "./rutas";
+import { agrupar, iconoDeServicio } from "./secciones";
 
 /** Lower case without accents, so "vehiculo" finds "vehículo". */
 function normalizar(texto: string): string {
@@ -62,31 +64,49 @@ export function CatalogoServicios() {
   return (
     <>
       <Box
+        component="section"
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-          gap: 2,
-          mb: 3.5,
+          bgcolor: "primary.soft",
+          borderRadius: 3,
+          px: { xs: 3, md: 6 },
+          py: { xs: 4, md: 5.5 },
+          mb: 5,
         }}
       >
-        <Box>
-          <PageHeading
-            titulo="¿Qué trámite necesitas hoy?"
-            bajada="Elige un servicio para comenzar. Tus datos se completan desde trámites anteriores."
-          />
-        </Box>
-        <Box sx={{ mb: 4 }}>
-          <TextField
-            size="small"
-            placeholder="Buscar trámite o documento"
-            value={busqueda}
-            onChange={(evento) => setBusqueda(evento.target.value)}
-            slotProps={{ htmlInput: { "aria-label": "Buscar servicio" } }}
-            sx={{ width: 260 }}
-          />
-        </Box>
+        <Typography
+          sx={{
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: ".08em",
+            textTransform: "uppercase",
+            color: "primary.strong",
+            mb: 1.25,
+          }}
+        >
+          Trámites en línea
+        </Typography>
+        <Typography variant="h1" sx={{ fontSize: { xs: 26, md: 34 }, mb: 1, maxWidth: 620 }}>
+          ¿Qué trámite necesitas hoy?
+        </Typography>
+        <Typography sx={{ color: "text.secondary", fontSize: 15, mb: 3, maxWidth: 560 }}>
+          Elige un servicio para comenzar. Tus datos se completan desde trámites anteriores.
+        </Typography>
+        <TextField
+          placeholder="Buscar trámite o documento"
+          value={busqueda}
+          onChange={(evento) => setBusqueda(evento.target.value)}
+          slotProps={{
+            htmlInput: { "aria-label": "Buscar servicio" },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchOutlined sx={{ color: "text.hint" }} />
+                </InputAdornment>
+              ),
+            },
+          }}
+          sx={{ width: "100%", maxWidth: 480, bgcolor: "background.paper", borderRadius: 1 }}
+        />
       </Box>
 
       {servicios.isPending ? (
@@ -111,19 +131,31 @@ export function CatalogoServicios() {
           No encontramos servicios para «{busqueda.trim()}».
         </Typography>
       ) : (
-        <>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))",
-              gap: 1.75,
-            }}
-          >
-            {encontrados.map((servicio) => (
-              <TarjetaServicio key={servicio.codigo} servicio={servicio} />
-            ))}
-          </Box>
-        </>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 5 }}>
+          {agrupar(encontrados).map(({ seccion, servicios: deLaSeccion }, posicion) => (
+            <Box component="section" key={seccion.titulo} aria-labelledby={`seccion-catalogo-${posicion}`}>
+              <Typography variant="h2" id={`seccion-catalogo-${posicion}`} sx={{ fontSize: 19, mb: 0.5 }}>
+                {seccion.titulo}
+              </Typography>
+              <Typography sx={{ color: "text.secondary", fontSize: 13.5, mb: 2 }}>{seccion.bajada}</Typography>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "repeat(2, 1fr)",
+                    md: deLaSeccion.length === 2 ? "repeat(2, 1fr)" : "repeat(3, 1fr)",
+                  },
+                  gap: 2,
+                }}
+              >
+                {deLaSeccion.map((servicio) => (
+                  <TarjetaServicio key={servicio.codigo} servicio={servicio} />
+                ))}
+              </Box>
+            </Box>
+          ))}
+        </Box>
       )}
 
       <TramitesEnCurso />
@@ -189,52 +221,77 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
     <Paper
       {...enlace}
       sx={{
-        p: 2.5,
-        position: "relative",
+        p: 3,
         display: "flex",
         flexDirection: "column",
         color: "inherit",
         textDecoration: "none",
-        opacity: ruta ? 1 : 0.5,
+        opacity: ruta ? 1 : 0.55,
         cursor: ruta ? "pointer" : "default",
-        transition: "border-color .15s",
-        "&:hover": ruta ? { borderColor: "primary.main" } : undefined,
+        transition: "border-color .15s, box-shadow .15s, transform .15s",
+        "&:hover": ruta
+          ? { borderColor: "primary.main", boxShadow: "0 6px 20px rgba(28,28,28,.08)", transform: "translateY(-2px)" }
+          : undefined,
+        "&:hover .comenzar": { gap: 1 },
         "&:focus-visible": ruta ? { outline: "2px solid", outlineColor: "primary.strong" } : undefined,
       }}
     >
-      {ruta ? (
-        <Typography sx={{ fontSize: 11, color: "primary.strong", fontWeight: 600, mb: 1.25 }}>
-          Disponible ahora
-        </Typography>
-      ) : (
+      <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 2 }}>
         <Box
+          aria-hidden
           sx={{
-            position: "absolute",
-            top: 16,
-            right: 16,
-            fontSize: 10,
-            bgcolor: "background.default",
-            border: 1,
-            borderColor: "divider",
-            px: 1,
-            py: 0.375,
-            borderRadius: 20,
-            color: "text.secondary",
+            width: 44,
+            height: 44,
+            borderRadius: 2,
+            display: "grid",
+            placeItems: "center",
+            bgcolor: ruta ? "primary.soft" : "neutral.soft",
+            color: ruta ? "primary.strong" : "text.secondary",
           }}
         >
-          Próximamente
+          {createElement(iconoDeServicio(servicio.codigo))}
         </Box>
-      )}
+        {ruta ? (
+          <Box
+            sx={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: "primary.strong",
+              bgcolor: "primary.soft",
+              px: 1.25,
+              py: 0.5,
+              borderRadius: 20,
+            }}
+          >
+            Disponible ahora
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              fontSize: 11,
+              bgcolor: "background.default",
+              border: 1,
+              borderColor: "divider",
+              px: 1.25,
+              py: 0.5,
+              borderRadius: 20,
+              color: "text.secondary",
+            }}
+          >
+            Próximamente
+          </Box>
+        )}
+      </Box>
 
-      <Typography variant="h3" sx={{ mb: 1, pr: ruta ? 0 : 11 }}>
+      <Typography variant="h3" sx={{ fontSize: 17, mb: 0.75 }}>
         {servicio.nombre}
       </Typography>
       <Typography
         sx={{
-          fontSize: 12.8,
+          fontSize: 13.5,
           color: "text.secondary",
-          mb: 1.75,
-          lineHeight: 1.5,
+          mb: 2.5,
+          lineHeight: 1.55,
           display: "-webkit-box",
           WebkitLineClamp: 3,
           WebkitBoxOrient: "vertical",
@@ -246,31 +303,43 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
       <Box
         sx={{
           display: "flex",
+          alignItems: "flex-end",
           justifyContent: "space-between",
-          fontSize: 12,
-          color: "text.hint",
-          borderTop: 1, borderColor: "divider",
-          pt: 1.5,
+          gap: 1,
+          borderTop: 1,
+          borderColor: "divider",
+          pt: 2,
           mt: "auto",
         }}
       >
-        {/* ASSUMPTION: pending validation with Easy Office. Prices are
-            reference values. A price that does not include VAT (the
-            documents' list prices, "más IVA") says so; whether the others
-            include it is unresolved (RN-44). */}
-        {servicio.precio_base === null ? (
-          <>
-            <span>Precio</span>
-            <span>Por confirmar</span>
-          </>
-        ) : (
-          <>
-            <span>Precio referencial</span>
-            <span>
-              {formatearPesos(Number(servicio.precio_base))}
-              {servicio.precio_incluye_iva ? "" : " + IVA"}
-            </span>
-          </>
+        {/* ASSUMPTION: pending validation with Easy Office. Prices are not
+            confirmed. A price that does not include VAT (the documents' list
+            prices, "más IVA") says so; whether the others include it is
+            unresolved (RN-44). */}
+        <Box>
+          <Typography sx={{ fontSize: 11.5, color: "text.hint" }}>Precio</Typography>
+          <Typography sx={{ fontSize: 15, fontWeight: 600 }}>
+            {servicio.precio_base === null
+              ? "Por confirmar"
+              : `${formatearPesos(Number(servicio.precio_base))}${servicio.precio_incluye_iva ? "" : " + IVA"}`}
+          </Typography>
+        </Box>
+        {ruta && (
+          <Box
+            className="comenzar"
+            aria-hidden
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.5,
+              fontSize: 13,
+              fontWeight: 600,
+              color: "primary.strong",
+              transition: "gap .15s",
+            }}
+          >
+            Comenzar <span>→</span>
+          </Box>
         )}
       </Box>
     </Paper>

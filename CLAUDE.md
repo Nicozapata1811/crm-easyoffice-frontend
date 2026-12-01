@@ -110,14 +110,23 @@ reduction.
   (ACTA-002, D2-06).
 
 **Service catalogue (1)** (`features/portal/CatalogoServicios/`) reads
-`GET /api/portal/servicios/` and shows the services with `visible_en_portal`,
-in the backend's order.
+`GET /api/portal/servicios/` and shows the services with `visible_en_portal`
+under a hero with the search box.
+- The landing groups them in sections, in the order of
+  `CatalogoServicios/secciones.ts` (service `codigo` → section, plus each
+  card's icon): "Tu oficina" (domicilio tributario, bodega) and "Contratos
+  y documentos" (acuerdo de accionistas, arriendo de vehículo, arriendo de
+  estacionamiento). A visible service not listed there goes to "Otros
+  servicios", in the backend's order. A section the search leaves empty is
+  hidden.
 - A card is "Disponible ahora" and links to its flow only when the service
   has `se_vende_en_portal` and a route in `CatalogoServicios/rutas.ts`
   (service `codigo` → route; the backend holds no frontend routes). Any
   other card is dimmed "Próximamente". A bookable service with no route
   warns in the console while developing.
-- Prices read "Precio referencial", or "Por confirmar" when there is none.
+- Prices read "Precio" (the team dropped "referencial" from the cards;
+  prices are still unconfirmed, see the `ASSUMPTION` in the card), or "Por
+  confirmar" when there is none. An available card ends with "Comenzar →".
   A net price (`precio_incluye_iva` false: the documents' list prices)
   adds "+ IVA".
 - The search box filters the cards client-side by name and description,
