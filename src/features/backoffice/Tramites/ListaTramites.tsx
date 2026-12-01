@@ -3,7 +3,10 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
+import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import AddRounded from "@mui/icons-material/AddRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -162,7 +165,7 @@ export function ListaTramites() {
   );
 }
 
-/** One button per case type an executive starts for a client (from configuration). */
+/** One "Nuevo trámite" button whose menu lists the case types an executive may start (from configuration). */
 function NuevosTramites() {
   const { data: usuario } = useSesion();
   const puede = tienePermiso(usuario, PERMISOS.iniciarTramites);
@@ -171,14 +174,38 @@ function NuevosTramites() {
     queryFn: ({ signal }) => listarTiposIniciables(signal),
     enabled: puede,
   });
+  const [ancla, setAncla] = useState<HTMLElement | null>(null);
   if (!puede || !tipos.data?.length) return null;
   return (
-    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-      {tipos.data.map((tipo) => (
-        <Button key={tipo.codigo} variant="contained" component={RouterLink} to={`/backoffice/tramites/nuevo/${tipo.codigo}`}>
-          Nuevo trámite: {tipo.nombre}
-        </Button>
-      ))}
-    </Box>
+    <>
+      <Button
+        variant="outlined"
+        startIcon={<AddRounded />}
+        endIcon={<ExpandMoreRounded />}
+        onClick={(evento) => setAncla(evento.currentTarget)}
+        aria-haspopup="menu"
+        aria-expanded={Boolean(ancla)}
+        aria-controls={ancla ? ID_MENU_NUEVO : undefined}
+        sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
+      >
+        Nuevo trámite
+      </Button>
+      <Menu
+        id={ID_MENU_NUEVO}
+        anchorEl={ancla}
+        open={Boolean(ancla)}
+        onClose={() => setAncla(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        {tipos.data.map((tipo) => (
+          <MenuItem key={tipo.codigo} component={RouterLink} to={`/backoffice/tramites/nuevo/${tipo.codigo}`}>
+            {tipo.nombre}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
   );
 }
+
+const ID_MENU_NUEVO = "menu-nuevo-tramite";
