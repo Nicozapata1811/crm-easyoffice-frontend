@@ -94,6 +94,14 @@ and a requirement disagree, the requirement (MRQ-001) wins.
 7. Operational dashboard
 8. Case detail with audit trail
 
+The backoffice header (`layouts/BackofficeLayout`) shows the brand, the
+links and the user in one row from `lg` (1200px) up. Below it they do not
+fit, so a menu button (with a dot and an accessible count when alerts are
+pending) opens a side drawer with the same links (`NavLinks
+orientacion="vertical"`), the user and "Cerrar sesión"; choosing a link
+closes it. It switches with `useMediaQuery`, not CSS, so jsdom tests (no
+media queries) see the wide layout unless they mock `matchMedia`.
+
 **Operational dashboard (7)** shows exactly the RF-14 indicators, not the
 mockup's: the mockup's "average case time" would imply a measured time
 reduction.
@@ -247,8 +255,9 @@ the signature included, a placeholder until Easy Office confirms prices).
 
 **Warehouse case (PLT-02), backoffice** (`features/backoffice/NuevoTramite/`): an
 executive starts it for a company client.
-- Entry point: `/backoffice/tramites/nuevo/:tipo`, from the "Nuevo trámite"
-  buttons that `GET /api/tramites/tipos/` lists. Guard:
+- Entry point: `/backoffice/tramites/nuevo/:tipo`, from the one "Nuevo
+  trámite" button on the case list, whose menu lists the types
+  `GET /api/tramites/tipos/` returns. Guard:
   `tramites.iniciar_tramite`.
 - Steps: pick the company, then the form `GET /api/tramites/formulario/`
   describes:
@@ -382,8 +391,10 @@ case type's configuration:
   HU-31 has no written acceptance criteria; these come from the story, RF-17,
   UC-13, RN-31, RN-35 and EVI-T11.
 
-Still to build: **case type configuration** — the screen that makes the
-configurable engine visible. It is the highest-value missing screen.
+There is no case type configuration screen: the configurable engine is out
+of the MVP (team decision, 05-11-2026), so the "Tipos de trámite" menu entry
+and its placeholder page were removed. Case types are configured in the
+backend's Django admin.
 
 ---
 
@@ -473,8 +484,9 @@ and logo) closes.
 **In scope**
 
 Client portal for the priority flow (tax domicile) end to end · backoffice for
-users, roles, clients, companies, cases, states and audit · case type
-configuration screen.
+users, roles, clients, companies, cases, states and audit. (A case type
+configuration screen was in scope until the engine left the MVP on
+05-11-2026.)
 
 **Out of scope**
 

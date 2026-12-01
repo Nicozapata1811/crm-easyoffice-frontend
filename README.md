@@ -27,8 +27,9 @@ atiende a dos audiencias distintas:
 
 **Dentro del alcance del MVP:** portal de clientes para el flujo prioritario
 (domicilio tributario) de extremo a extremo · backoffice para usuarios, roles,
-clientes, empresas, trámites, estados y auditoría · pantalla de configuración de
-tipos de trámite.
+clientes, empresas, trámites, estados y auditoría. (La pantalla de configuración
+de tipos de trámite salió del MVP junto con el motor configurable, decisión del
+equipo del 05-11-2026; los tipos se configuran en el admin de Django.)
 
 **Fuera del alcance:** el catálogo completo de 25 a 40 documentos · constitución
 de empresas · integración con notaría · reemplazo del sitio web actual ·
@@ -160,7 +161,7 @@ src/
 ├── routes/       árbol de rutas
 └── features/
     ├── portal/      catálogo, domicilio tributario, documento, pago, estado, mis trámites
-    └── backoffice/  panel operativo, clientes, detalle de trámite, tipos de trámite
+    └── backoffice/  panel operativo, clientes, trámites, alertas, ventas, auditoría
 ```
 
 La división es por audiencia primero y por funcionalidad después: portal y

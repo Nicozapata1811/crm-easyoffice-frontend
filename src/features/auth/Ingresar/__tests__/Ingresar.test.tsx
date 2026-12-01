@@ -108,12 +108,12 @@ describe("Ingresar", () => {
       rol: "Administrador",
       permisos: [],
     });
-    const router = renderIngresar("/backoffice/ingresar?siguiente=%2Fbackoffice%2Ftipos-tramite");
+    const router = renderIngresar("/backoffice/ingresar?siguiente=%2Fbackoffice%2Fclientes");
 
     await ingresar("persona@example.test", "correcta");
 
     expect(await screen.findByText("Backoffice")).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/backoffice/tipos-tramite");
+    expect(router.state.location.pathname).toBe("/backoffice/clientes");
     expect(vi.mocked(login).mock.calls[0]?.[0]).toEqual({
       email: "persona@example.test",
       password: "correcta",

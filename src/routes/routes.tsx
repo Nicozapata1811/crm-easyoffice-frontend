@@ -30,7 +30,6 @@ import { ListaClientes } from "../features/backoffice/Clientes/ListaClientes";
 import { DetalleTramite } from "../features/backoffice/DetalleTramite/DetalleTramite";
 import { NuevoTramite } from "../features/backoffice/NuevoTramite/NuevoTramite";
 import { ListaTramites } from "../features/backoffice/Tramites/ListaTramites";
-import { TiposTramite } from "../features/backoffice/TiposTramite/TiposTramite";
 import { DetalleVenta } from "../features/backoffice/Ventas/DetalleVenta";
 import { ListaVentas } from "../features/backoffice/Ventas/ListaVentas";
 import { PERMISOS } from "../features/auth/permisos";
@@ -220,7 +219,6 @@ export const router = createBrowserRouter([
           </RequirePermission>
         ),
       },
-      { path: "tipos-tramite", element: <TiposTramite /> },
       {
         path: "alertas",
         element: (
