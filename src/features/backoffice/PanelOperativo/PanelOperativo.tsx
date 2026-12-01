@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -13,8 +13,9 @@ import { PageHeading } from "../../../components/PageHeading";
 import { formatearEntero, formatearFecha, formatearPesos } from "../../../lib/formato";
 import { dashboardService } from "./dashboardService";
 import { IndicadorCard } from "./IndicadorCard";
+import type { IndicadoresPanel } from "../../../types/panel";
+import { BarrasGrafico, EstadoContratosGrafico, VentasPorDiaGrafico, type Barra } from "./GraficosPanel";
 import { PERIODOS, resolverPeriodo, type PeriodoId } from "./periodos";
-import { VentasDesglose } from "./VentasDesglose";
 
 const NOTA_VENTAS =
   "Solo ventas pagadas en línea. Los contratos registrados en el backoffice sin pago en línea no se cuentan.";
@@ -126,32 +127,7 @@ export function PanelOperativo() {
               etiqueta="Trámites pendientes"
               valor={formatearEntero(data.tramites_pendientes)}
               detalle={al}
-            >
-              {data.tramites_pendientes_por_motivo.length > 0 && (
-                <Box
-                  component="ul"
-                  aria-label="Pendientes por motivo"
-                  sx={{ m: 0, mt: 1, p: 0, listStyle: "none" }}
-                >
-                  {data.tramites_pendientes_por_motivo.map(({ motivo, nombre, cantidad }) => (
-                    <Box
-                      component="li"
-                      key={motivo}
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: 1,
-                        fontSize: 12.5,
-                        color: "text.secondary",
-                      }}
-                    >
-                      <span>{nombre}</span>
-                      <span>{formatearEntero(cantidad)}</span>
-                    </Box>
-                  ))}
-                </Box>
-              )}
-            </IndicadorCard>
+            />
             <IndicadorCard
               etiqueta="Documentos pendientes de firma"
               valor={formatearEntero(data.documentos_pendientes_firma)}
@@ -159,25 +135,79 @@ export function PanelOperativo() {
             />
           </Box>
 
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2.5 }}>
-            <VentasDesglose
-              titulo="Ventas por servicio"
-              filas={data.ventas.por_servicio.map(({ servicio, ...venta }) => ({
-                nombre: servicio,
-                ...venta,
-              }))}
-            />
-            <VentasDesglose
-              titulo="Ventas por ejecutivo"
-              filas={data.ventas.por_ejecutivo.map(({ ejecutivo, ...venta }) => ({
-                nombre: ejecutivo,
-                ...venta,
-              }))}
-            />
-          </Box>
+          <Graficos data={data} al={al} />
           <Typography sx={{ mt: 1.5, fontSize: 12.5, color: "text.hint" }}>{NOTA_VENTAS}</Typography>
         </>
       )}
+    </Box>
+  );
+}
+
+const GRILLA_DOS = { display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2.5 } as const;
+
+function aBarrasDeVentas(filas: { nombre: string; monto: number; cantidad: number }[]): Barra[] {
+  return filas.map(({ nombre, monto, cantidad }) => ({
+    nombre,
+    valor: monto,
+    detalle: `${formatearPesos(monto)} · ${formatearEntero(cantidad)} ${cantidad === 1 ? "venta" : "ventas"}`,
+  }));
+}
+
+/** The charts under the indicator tiles; memoised so they redraw only on new data. */
+function Graficos({ data, al }: { data: IndicadoresPanel; al: string }) {
+  const porServicio = useMemo(
+    () => aBarrasDeVentas(data.ventas.por_servicio.map(({ servicio, ...venta }) => ({ nombre: servicio, ...venta }))),
+    [data.ventas.por_servicio],
+  );
+  const porEjecutivo = useMemo(
+    () => aBarrasDeVentas(data.ventas.por_ejecutivo.map(({ ejecutivo, ...venta }) => ({ nombre: ejecutivo, ...venta }))),
+    [data.ventas.por_ejecutivo],
+  );
+  const porMotivo = useMemo(
+    () =>
+      data.tramites_pendientes_por_motivo.map(({ nombre, cantidad }) => ({
+        nombre,
+        valor: cantidad,
+        detalle: `${formatearEntero(cantidad)} ${cantidad === 1 ? "trámite" : "trámites"}`,
+      })),
+    [data.tramites_pendientes_por_motivo],
+  );
+
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+      <VentasPorDiaGrafico dias={data.ventas.por_dia} />
+      <Box sx={GRILLA_DOS}>
+        <EstadoContratosGrafico
+          activos={data.servicios.activos}
+          porVencer={data.servicios.por_vencer}
+          vencidos={data.servicios.vencidos}
+          dias={data.servicios.dias_aviso}
+        />
+        <BarrasGrafico
+          titulo="Trámites pendientes por motivo"
+          bajada={al}
+          barras={porMotivo}
+          formato={formatearEntero}
+          columnaValor="Trámites"
+          vacio="Sin trámites pendientes."
+        />
+      </Box>
+      <Box sx={GRILLA_DOS}>
+        <BarrasGrafico
+          titulo="Ventas por servicio"
+          barras={porServicio}
+          formato={formatearPesos}
+          columnaValor="Ventas"
+          vacio="Sin ventas en el período."
+        />
+        <BarrasGrafico
+          titulo="Ventas por ejecutivo"
+          barras={porEjecutivo}
+          formato={formatearPesos}
+          columnaValor="Ventas"
+          vacio="Sin ventas en el período."
+        />
+      </Box>
     </Box>
   );
 }

@@ -108,6 +108,24 @@ reduction.
 - "Exportar a Excel" downloads the `.xlsx` the backend builds.
 - Requires `core.view_dashboard`, held by Administrador and Ejecutivo
   (ACTA-002, D2-06).
+- **Charts** (Chart.js, `PanelOperativo/GraficosPanel.tsx`) under the
+  indicator tiles: "Ventas por día" (area line of `ventas.por_dia`, every
+  day of the period), "Estado de los contratos" (one segmented bar: al día =
+  `activos − por_vencer`, por vencer, vencidos), "Trámites pendientes por
+  motivo", "Ventas por servicio" and "Ventas por ejecutivo" (ranked bars,
+  value printed past each bar). Nothing is computed beyond that split and
+  sums for the card subtitles.
+  - `components/Grafico` wraps Chart.js: a canvas hidden from screen readers
+    plus a visually hidden table with the same figures (what tests read);
+    the chart is destroyed on unmount; only the controllers used are
+    registered. Configurations are memoised: a new one redraws.
+  - Colours come from `palette.graficos` in `theme.ts` (one hue for
+    magnitudes; a status trio for contracts, checked with the dataviz
+    palette validator). Canvas cannot use `sx`, so charts read the theme
+    object through `useTheme()`.
+  - `chart.js` (4.x, no React wrapper) was added at the team's request for
+    these charts. Tests mock its `Chart` class (jsdom has no canvas) and
+    render with the app's `ThemeProvider`.
 
 **Service catalogue (1)** (`features/portal/CatalogoServicios/`) reads
 `GET /api/portal/servicios/` and shows the services with `visible_en_portal`

@@ -21,6 +21,13 @@ export interface VentaPorEjecutivo {
   cantidad: number;
 }
 
+/** Paid sales of one day, local time; days without sales come with zeros. */
+export interface VentaPorDia {
+  fecha: string;
+  monto: number;
+  cantidad: number;
+}
+
 /** Cases pending for one reason (RF-47). */
 export interface PendientesPorMotivo {
   motivo: string;
@@ -40,6 +47,8 @@ export interface IndicadoresPanel {
     total: number;
     por_servicio: VentaPorServicio[];
     por_ejecutivo: VentaPorEjecutivo[];
+    /** Every day of the period, for the sales chart. */
+    por_dia: VentaPorDia[];
   };
   tramites_pendientes: number;
   tramites_pendientes_por_motivo: PendientesPorMotivo[];

@@ -9,6 +9,21 @@ interface DarkSurface {
   upcoming: string;
 }
 
+/**
+ * Chart colours (the dashboard's Chart.js charts draw on a canvas, so they
+ * read the theme object instead of `sx` paths). The contract status trio
+ * passes the colour-blind checks (dataviz `validate_palette.js`: CVD ΔE ≥ 9.9,
+ * normal vision ≥ 22.6); `porVencer` is below 3:1 on white, so every segment
+ * also carries its count, a legend label and a hidden table.
+ */
+interface Graficos {
+  /** The one hue for magnitudes: sales, cases per reason. */
+  serie: string;
+  alDia: string;
+  porVencer: string;
+  vencido: string;
+}
+
 declare module "@mui/material/styles" {
   interface PaletteColor {
     /** Tinted background: active nav item, selected option, status pill. */
@@ -29,11 +44,13 @@ declare module "@mui/material/styles" {
     dark: DarkSurface;
     /** Input and radio outlines: 3:1 against white (WCAG 1.4.11). */
     inputBorder: string;
+    graficos: Graficos;
   }
   interface PaletteOptions {
     neutral?: SimplePaletteColorOptions;
     dark?: DarkSurface;
     inputBorder?: string;
+    graficos?: Graficos;
   }
 }
 
@@ -89,6 +106,7 @@ export const theme = createTheme(
         disabled: marca.textoDeshabilitado,
       },
       dark: { background: marca.oscuro, text: "#FFFFFF", done: "#BDBDBD", upcoming: "#9A9A9A" },
+      graficos: { serie: marca.verdeTexto, alDia: marca.verdeTexto, porVencer: "#CA8A04", vencido: "#B91C1C" },
     },
     typography: {
       fontFamily: marca.sans,
