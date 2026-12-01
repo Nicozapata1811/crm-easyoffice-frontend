@@ -7,6 +7,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import ArrowForward from "@mui/icons-material/ArrowForward";
 import SearchOutlined from "@mui/icons-material/SearchOutlined";
 import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink } from "react-router-dom";
@@ -46,6 +47,7 @@ export function CatalogoServicios() {
         normalizar(`${servicio.nombre} ${servicio.descripcion}`).includes(termino),
       )
     : visibles;
+  const grupos = agrupar(encontrados);
 
   // A bookable card with no route is an admin change the frontend cannot
   // serve yet: say so while developing instead of failing in production.
@@ -63,34 +65,44 @@ export function CatalogoServicios() {
 
   return (
     <>
+      {/* The whole landing fits a desktop screen without scrolling: a slim
+          hero with the search beside the title, then every section in one
+          row of cards. Narrower screens stack them. */}
       <Box
         component="section"
         sx={{
           bgcolor: "primary.soft",
           borderRadius: 3,
-          px: { xs: 3, md: 6 },
-          py: { xs: 4, md: 5.5 },
-          mb: 5,
+          px: { xs: 3, md: 4 },
+          py: { xs: 3, md: 3 },
+          mb: 3.5,
+          display: "flex",
+          alignItems: { md: "center" },
+          flexDirection: { xs: "column", md: "row" },
+          justifyContent: "space-between",
+          gap: { xs: 2.5, md: 4 },
         }}
       >
-        <Typography
-          sx={{
-            fontSize: 12,
-            fontWeight: 600,
-            letterSpacing: ".08em",
-            textTransform: "uppercase",
-            color: "primary.strong",
-            mb: 1.25,
-          }}
-        >
-          Trámites en línea
-        </Typography>
-        <Typography variant="h1" sx={{ fontSize: { xs: 26, md: 34 }, mb: 1, maxWidth: 620 }}>
-          ¿Qué trámite necesitas hoy?
-        </Typography>
-        <Typography sx={{ color: "text.secondary", fontSize: 15, mb: 3, maxWidth: 560 }}>
-          Elige un servicio para comenzar. Tus datos se completan desde trámites anteriores.
-        </Typography>
+        <Box>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 600,
+              letterSpacing: ".08em",
+              textTransform: "uppercase",
+              color: "primary.strong",
+              mb: 0.75,
+            }}
+          >
+            Trámites en línea
+          </Typography>
+          <Typography variant="h1" sx={{ fontSize: { xs: 26, md: 30 }, mb: 0.5 }}>
+            ¿Qué trámite necesitas hoy?
+          </Typography>
+          <Typography sx={{ color: "text.secondary", fontSize: 14.5 }}>
+            Elige un servicio para comenzar. Tus datos se completan desde trámites anteriores.
+          </Typography>
+        </Box>
         <TextField
           placeholder="Buscar trámite o documento"
           value={busqueda}
@@ -105,7 +117,7 @@ export function CatalogoServicios() {
               ),
             },
           }}
-          sx={{ width: "100%", maxWidth: 480, bgcolor: "background.paper", borderRadius: 1 }}
+          sx={{ width: { xs: "100%", md: 380 }, flexShrink: 0, bgcolor: "background.paper", borderRadius: 1 }}
         />
       </Box>
 
@@ -131,22 +143,50 @@ export function CatalogoServicios() {
           No encontramos servicios para «{busqueda.trim()}».
         </Typography>
       ) : (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 5 }}>
-          {agrupar(encontrados).map(({ seccion, servicios: deLaSeccion }, posicion) => (
-            <Box component="section" key={seccion.titulo} aria-labelledby={`seccion-catalogo-${posicion}`}>
-              <Typography variant="h2" id={`seccion-catalogo-${posicion}`} sx={{ fontSize: 19, mb: 0.5 }}>
+        <Box
+          sx={{
+            display: "grid",
+            // Each section is as wide as its number of cards, so every card
+            // in the row has the same width.
+            gridTemplateColumns: {
+              xs: "1fr",
+              lg: grupos.map((grupo) => `${grupo.servicios.length}fr`).join(" "),
+            },
+            gap: { xs: 3.5, lg: 2.5 },
+          }}
+        >
+          {grupos.map(({ seccion, servicios: deLaSeccion }, posicion) => (
+            <Box
+              component="section"
+              key={seccion.titulo}
+              aria-labelledby={`seccion-catalogo-${posicion}`}
+              sx={{ minWidth: 0, display: "flex", flexDirection: "column" }}
+            >
+              <Typography variant="h2" id={`seccion-catalogo-${posicion}`} sx={{ fontSize: 17, mb: 0.25 }}>
                 {seccion.titulo}
               </Typography>
-              <Typography sx={{ color: "text.secondary", fontSize: 13.5, mb: 2 }}>{seccion.bajada}</Typography>
+              <Typography
+                sx={{
+                  color: "text.secondary",
+                  fontSize: 13,
+                  mb: 1.5,
+                  whiteSpace: { lg: "nowrap" },
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {seccion.bajada}
+              </Typography>
               <Box
                 sx={{
+                  flex: 1,
                   display: "grid",
                   gridTemplateColumns: {
                     xs: "1fr",
                     sm: "repeat(2, 1fr)",
-                    md: deLaSeccion.length === 2 ? "repeat(2, 1fr)" : "repeat(3, 1fr)",
+                    lg: `repeat(${deLaSeccion.length}, minmax(0, 1fr))`,
                   },
-                  gap: 2,
+                  gap: 1.5,
                 }}
               >
                 {deLaSeccion.map((servicio) => (
@@ -181,8 +221,8 @@ function TramitesEnCurso() {
           display: "flex",
           alignItems: "center",
           gap: 1.25,
-          mt: 4.5,
-          pt: 3,
+          mt: 3,
+          pt: 2.5,
           borderTop: 1, borderColor: "divider",
         }}
       >
@@ -221,7 +261,8 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
     <Paper
       {...enlace}
       sx={{
-        p: 3,
+        p: 2.25,
+        minWidth: 0,
         display: "flex",
         flexDirection: "column",
         color: "inherit",
@@ -232,16 +273,17 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
         "&:hover": ruta
           ? { borderColor: "primary.main", boxShadow: "0 6px 20px rgba(28,28,28,.08)", transform: "translateY(-2px)" }
           : undefined,
-        "&:hover .comenzar": { gap: 1 },
+        "&:hover .comenzar": { bgcolor: "primary.main", color: "text.primary" },
         "&:focus-visible": ruta ? { outline: "2px solid", outlineColor: "primary.strong" } : undefined,
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 1.5 }}>
         <Box
           aria-hidden
           sx={{
-            width: 44,
-            height: 44,
+            width: 38,
+            height: 38,
+            flexShrink: 0,
             borderRadius: 2,
             display: "grid",
             placeItems: "center",
@@ -249,18 +291,19 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
             color: ruta ? "primary.strong" : "text.secondary",
           }}
         >
-          {createElement(iconoDeServicio(servicio.codigo))}
+          {createElement(iconoDeServicio(servicio.codigo), { fontSize: "small" })}
         </Box>
         {ruta ? (
           <Box
             sx={{
-              fontSize: 11,
+              fontSize: 10.5,
               fontWeight: 600,
               color: "primary.strong",
               bgcolor: "primary.soft",
-              px: 1.25,
-              py: 0.5,
+              px: 1,
+              py: 0.375,
               borderRadius: 20,
+              whiteSpace: "nowrap",
             }}
           >
             Disponible ahora
@@ -268,14 +311,15 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
         ) : (
           <Box
             sx={{
-              fontSize: 11,
+              fontSize: 10.5,
               bgcolor: "background.default",
               border: 1,
               borderColor: "divider",
-              px: 1.25,
-              py: 0.5,
+              px: 1,
+              py: 0.375,
               borderRadius: 20,
               color: "text.secondary",
+              whiteSpace: "nowrap",
             }}
           >
             Próximamente
@@ -283,15 +327,15 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
         )}
       </Box>
 
-      <Typography variant="h3" sx={{ fontSize: 17, mb: 0.75 }}>
+      <Typography variant="h3" sx={{ fontSize: 15.5, mb: 0.5, lineHeight: 1.3 }}>
         {servicio.nombre}
       </Typography>
       <Typography
         sx={{
-          fontSize: 13.5,
+          fontSize: 12.8,
           color: "text.secondary",
-          mb: 2.5,
-          lineHeight: 1.55,
+          mb: 1.75,
+          lineHeight: 1.5,
           display: "-webkit-box",
           WebkitLineClamp: 3,
           WebkitBoxOrient: "vertical",
@@ -303,12 +347,12 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
       <Box
         sx={{
           display: "flex",
-          alignItems: "flex-end",
+          alignItems: "center",
           justifyContent: "space-between",
           gap: 1,
           borderTop: 1,
           borderColor: "divider",
-          pt: 2,
+          pt: 1.5,
           mt: "auto",
         }}
       >
@@ -316,9 +360,9 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
             confirmed. A price that does not include VAT (the documents' list
             prices, "más IVA") says so; whether the others include it is
             unresolved (RN-44). */}
-        <Box>
-          <Typography sx={{ fontSize: 11.5, color: "text.hint" }}>Precio</Typography>
-          <Typography sx={{ fontSize: 15, fontWeight: 600 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={{ fontSize: 11, color: "text.hint" }}>Precio</Typography>
+          <Typography sx={{ fontSize: 14.5, fontWeight: 600, whiteSpace: "nowrap" }}>
             {servicio.precio_base === null
               ? "Por confirmar"
               : `${formatearPesos(Number(servicio.precio_base))}${servicio.precio_incluye_iva ? "" : " + IVA"}`}
@@ -328,17 +372,20 @@ function TarjetaServicio({ servicio }: { servicio: Servicio }) {
           <Box
             className="comenzar"
             aria-hidden
+            title="Comenzar"
             sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 0.5,
-              fontSize: 13,
-              fontWeight: 600,
+              width: 32,
+              height: 32,
+              flexShrink: 0,
+              borderRadius: "50%",
+              display: "grid",
+              placeItems: "center",
+              bgcolor: "primary.soft",
               color: "primary.strong",
-              transition: "gap .15s",
+              transition: "background-color .15s, color .15s",
             }}
           >
-            Comenzar <span>→</span>
+            <ArrowForward sx={{ fontSize: 17 }} />
           </Box>
         )}
       </Box>

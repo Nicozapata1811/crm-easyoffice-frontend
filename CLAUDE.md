@@ -126,7 +126,11 @@ under a hero with the search box.
   warns in the console while developing.
 - Prices read "Precio" (the team dropped "referencial" from the cards;
   prices are still unconfirmed, see the `ASSUMPTION` in the card), or "Por
-  confirmar" when there is none. An available card ends with "Comenzar →".
+  confirmar" when there is none. An available card ends with an arrow.
+- On a desktop screen (from 1366×657) the whole landing fits without
+  scrolling: a slim hero with the search beside the title, and every
+  section in one row of equal-width cards (each section is as wide as its
+  card count). Narrower screens stack them.
   A net price (`precio_incluye_iva` false: the documents' list prices)
   adds "+ IVA".
 - The search box filters the cards client-side by name and description,

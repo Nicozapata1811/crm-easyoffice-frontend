@@ -25,12 +25,12 @@ export interface Seccion {
 export const SECCIONES: readonly Seccion[] = [
   {
     titulo: "Tu oficina",
-    bajada: "Domicilio y bodega en una sede de Easy Office, con contrato y firma en línea.",
+    bajada: "En una sede de Easy Office, con firma en línea.",
     servicios: ["domicilio-tributario", "bodega"],
   },
   {
     titulo: "Contratos y documentos",
-    bajada: "Completa los datos y te enviamos el documento listo para revisar y firmar.",
+    bajada: "Completa los datos y recibe el documento listo para revisar y firmar.",
     servicios: ["acuerdo-accionistas", "arriendo-vehiculo", "arriendo-estacionamiento"],
   },
 ];
