@@ -373,8 +373,10 @@ case type's configuration:
   HU-31 has no written acceptance criteria; these come from the story, RF-17,
   UC-13, RN-31, RN-35 and EVI-T11.
 
-Still to build: **case type configuration** — the screen that makes the
-configurable engine visible. It is the highest-value missing screen.
+There is no case type configuration screen: the configurable engine is out
+of the MVP (team decision, 05-11-2026), so the "Tipos de trámite" menu entry
+and its placeholder page were removed. Case types are configured in the
+backend's Django admin.
 
 ---
 
@@ -464,8 +466,9 @@ and logo) closes.
 **In scope**
 
 Client portal for the priority flow (tax domicile) end to end · backoffice for
-users, roles, clients, companies, cases, states and audit · case type
-configuration screen.
+users, roles, clients, companies, cases, states and audit. (A case type
+configuration screen was in scope until the engine left the MVP on
+05-11-2026.)
 
 **Out of scope**
 

@@ -33,7 +33,6 @@ const LINKS: { to: string; label: string; end?: boolean; permiso?: string }[] = 
   { to: RUTA_ALERTAS, label: "Alertas", permiso: PERMISOS.verAlertas },
   { to: "/backoffice/tramites", label: "Trámites", permiso: PERMISOS.verTramites },
   { to: "/backoffice/ventas", label: "Ventas", permiso: PERMISOS.verVentas },
-  { to: "/backoffice/tipos-tramite", label: "Tipos de trámite" },
   { to: "/backoffice/auditoria", label: "Auditoría", permiso: PERMISOS.consultarAuditoria },
 ];
 
